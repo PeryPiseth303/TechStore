@@ -10,6 +10,7 @@ import {
   User,
   Menu,
   X,
+  Flame,
 } from "lucide-react";
 import { useCart } from "../lib/cart-context";
 import { useCompare } from "../lib/compare-context";
@@ -26,7 +27,7 @@ export function Header() {
 
   const navLinks = [
     { label: "Catalog", href: "/products" },
-    { label: "Deals", href: "/products?sort=popular" },
+    { label: "Deals", href: "/deals", isHot: true },
     { label: "Compare", href: "/compare", badge: compareCount > 0 ? compareCount : null },
     { label: "Track Order", href: "/orders/track" },
   ];
@@ -49,18 +50,27 @@ export function Header() {
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center space-x-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== "/" && pathname.startsWith(link.href + "/"));
+
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
-                    className={`relative px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`relative px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-1.5 ${
                       isActive
-                        ? "text-white bg-white/10"
-                        : "text-neutral-400 hover:text-white hover:bg-white/5"
+                        ? "text-white bg-white/10 shadow-sm border border-white/10 font-semibold"
+                        : "text-neutral-400 hover:text-white hover:bg-white/5 active:bg-white/10"
                     }`}
                   >
                     <span>{link.label}</span>
+                    {link.isHot && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold font-mono tracking-wider flex items-center gap-0.5 animate-pulse">
+                        <Flame className="h-3 w-3 text-rose-400" />
+                        <span>SALE</span>
+                      </span>
+                    )}
                     {link.badge && (
                       <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-primary-500/20 text-primary-300 text-[10px] font-mono">
                         {link.badge}
@@ -126,21 +136,39 @@ export function Header() {
         {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-white/10 bg-void-900 px-4 py-4 space-y-2 animate-fade-in">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-neutral-300 hover:text-white hover:bg-white/5"
-              >
-                <span>{link.label}</span>
-                {link.badge && (
-                  <span className="px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 text-xs font-mono">
-                    {link.badge}
-                  </span>
-                )}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive =
+                pathname === link.href ||
+                (link.href !== "/" && pathname.startsWith(link.href + "/"));
+
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+                    isActive
+                      ? "text-white bg-white/10 font-semibold"
+                      : "text-neutral-300 hover:text-white hover:bg-white/5 active:bg-white/10"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <span>{link.label}</span>
+                    {link.isHot && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold font-mono flex items-center gap-0.5">
+                        <Flame className="h-3 w-3 text-rose-400" />
+                        <span>SALE</span>
+                      </span>
+                    )}
+                  </div>
+                  {link.badge && (
+                    <span className="px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 text-xs font-mono">
+                      {link.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         )}
       </header>
