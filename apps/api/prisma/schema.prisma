@@ -1,0 +1,375 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==============================================================================
+// Enums
+// ==============================================================================
+
+enum UserRole {
+  SUPER_ADMIN
+  MANAGER
+  SUPPORT
+  CONTENT_EDITOR
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PACKED
+  SHIPPED
+  DELIVERED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+// ==============================================================================
+// Authentication, Identity & Access Control (ASVS Level 2)
+// ==============================================================================
+
+model User {
+  id                    String         @id @default(uuid())
+  email                 String         @unique
+  passwordHash          String
+  name                  String?
+  phone                 String?
+  avatarUrl             String?
+  role                  UserRole       @default(CUSTOMER)
+  isEmailVerified       Boolean        @default(false)
+  emailVerifyToken      String?
+  passwordResetToken    String?
+  passwordResetExpires  DateTime?
+  
+  // Mandatory 2FA for Admin, Optional for Customers
+  twoFactorEnabled      Boolean        @default(false)
+  twoFactorSecret       String?        // Encrypted with AES-256-GCM at rest
+  twoFactorBackupCodes  Json?          // Array of Argon2id-hashed recovery codes
+  
+  // Progressive lockout for credential stuffing mitigation
+  failedLoginAttempts   Int            @default(0)
+  lockoutUntil          DateTime?
+  
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  refreshTokens         RefreshToken[]
+  addresses             Address[]
+  orders                Order[]
+  reviews               ProductReview[]
+  auditLogs             AuditLog[]
+  cart                  Cart?
+
+  @@index([email])
+  @@index([role])
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  tokenFamily  String    // UUID for token rotation reuse detection
+  isRevoked    Boolean   @default(false)
+  userAgent    String?
+  ipAddress    String
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([tokenFamily])
+  @@index([tokenHash])
+}
+
+model Address {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  line1       String
+  line2       String?
+  city        String
+  state       String
+  postalCode  String
+  country     String   @default("US")
+  phone       String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ==============================================================================
+// Product Catalog & Hierarchy
+// ==============================================================================
+
+model Brand {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  logoUrl     String?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([slug])
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  description String?
+  imageUrl    String?
+  parentId    String?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryHierarchy")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  products    Product[]
+
+  @@index([slug])
+  @@index([parentId])
+}
+
+model Product {
+  id             String                 @id @default(uuid())
+  title          String
+  slug           String                 @unique
+  subtitle       String?
+  description    String                 @db.Text
+  brandId        String
+  brand          Brand                  @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  categoryId     String
+  category       Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  
+  basePrice      Int                    // Stored in USD cents ($1,199.00 -> 119900)
+  isFeatured     Boolean                @default(false)
+  isPublished    Boolean                @default(true)
+  rating         Float                  @default(0.0)
+  reviewCount    Int                    @default(0)
+  tags           String[]
+  model3dUrl     String?                // Optional 3D/360 GLTF/USDZ asset
+  seoTitle       String?
+  seoDescription String?                @db.Text
+  
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  variants       ProductVariant[]
+  specifications ProductSpecification[]
+  reviews        ProductReview[]
+
+  @@index([slug])
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([basePrice])
+  @@index([isFeatured])
+  @@index([isPublished])
+  @@index([rating])
+}
+
+model ProductVariant {
+  id             String      @id @default(uuid())
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku            String      @unique
+  name           String      // e.g. "Natural Titanium / 512GB / 16GB"
+  price          Int         // Stored in USD cents
+  compareAtPrice Int?        // Original price before discount
+  stock          Int         @default(0)
+  color          String?
+  storage        String?
+  ram            String?
+  images         String[]
+  isDefault      Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+
+  @@index([productId])
+  @@index([sku])
+  @@index([price])
+  @@index([stock])
+}
+
+model ProductSpecification {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group     String   // e.g. "Performance", "Display", "Battery"
+  name      String   // e.g. "Processor", "Resolution"
+  value     String   // e.g. "Apple M3 Max", "3024 x 1964"
+  order     Int      @default(0)
+
+  @@index([productId])
+  @@index([group])
+}
+
+model ProductReview {
+  id                 String   @id @default(uuid())
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating             Int      // 1 to 5
+  title              String?
+  comment            String   @db.Text
+  isVerifiedPurchase Boolean  @default(false)
+  isApproved         Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([productId])
+  @@index([userId])
+  @@index([rating])
+  @@index([isApproved])
+}
+
+// ==============================================================================
+// Cart & Checkout
+// ==============================================================================
+
+model Cart {
+  id         String     @id @default(uuid())
+  userId     String?    @unique
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String?    @unique // Guest cart persistence
+  couponCode String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  items      CartItem[]
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model CartItem {
+  id        String         @id @default(uuid())
+  cartId    String
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int            @default(1)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+  @@index([cartId])
+  @@index([variantId])
+}
+
+// ==============================================================================
+// Orders, Line Items & Payments (Stripe)
+// ==============================================================================
+
+model Order {
+  id                    String        @id @default(uuid())
+  orderNumber           String        @unique // e.g. ORD-2026-9042
+  userId                String?
+  user                  User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestEmail            String?
+  status                OrderStatus   @default(PENDING)
+  paymentStatus         PaymentStatus @default(UNPAID)
+  currency              String        @default("usd")
+  
+  subtotal              Int           // in USD cents
+  discount              Int           @default(0)
+  shippingFee           Int           @default(0)
+  tax                   Int           @default(0)
+  total                 Int           // in USD cents
+  
+  shippingAddress       Json          // Stored address snapshot
+  
+  stripePaymentIntentId String?       @unique
+  stripeSessionId       String?       @unique
+  
+  trackingNumber        String?
+  carrier               String?
+  internalNotes         String?       @db.Text
+  
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  items                 OrderItem[]
+
+  @@index([orderNumber])
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String         @id @default(uuid())
+  orderId      String
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String
+  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productTitle String
+  variantName  String
+  price        Int            // Price captured at purchase time in cents
+  quantity     Int
+  imageUrl     String?
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model Coupon {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  discountPercent Int?     // e.g. 15 for 15%
+  discountAmount  Int?     // e.g. 2000 for $20.00 off
+  minSpend        Int      @default(0)
+  maxUses         Int      @default(100)
+  usedCount       Int      @default(0)
+  validFrom       DateTime @default(now())
+  validUntil      DateTime
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([code])
+  @@index([isActive])
+}
+
+// ==============================================================================
+// Immutable Security Audit Log
+// ==============================================================================
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  user       User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  action     String   // E.g. USER_LOGIN_SUCCESS, PRODUCT_UPDATED, ORDER_REFUNDED
+  resource   String   // E.g. "Order", "Product", "Auth"
+  resourceId String?
+  ipAddress  String
+  userAgent  String?
+  details    Json?    // Contextual metadata
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([actorId])
+  @@index([resource])
+  @@index([createdAt])
+}

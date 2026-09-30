@@ -1,0 +1,46 @@
+{
+  "name": "tech-store-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade high-security e-commerce platform for tech products",
+  "author": "TechStore Engineering",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@techstore/web",
+    "dev:admin": "turbo run dev --filter=@techstore/admin",
+    "dev:api": "turbo run dev --filter=@techstore/api",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@techstore/web",
+    "build:admin": "turbo run build --filter=@techstore/admin",
+    "build:api": "turbo run build --filter=@techstore/api",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "test:e2e": "playwright test",
+    "clean": "turbo run clean && rimraf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "prettier": "^3.3.3",
+    "rimraf": "^6.0.1",
+    "turbo": "^2.1.3",
+    "typescript": "^5.6.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

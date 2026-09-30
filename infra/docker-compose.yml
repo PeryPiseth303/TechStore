@@ -1,0 +1,171 @@
+services:
+  # ============================================================================
+  # Relational Database: PostgreSQL 16
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: techstore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-techstore_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_to_a_secure_password_in_production}
+      POSTGRES_DB: ${POSTGRES_DB:-techstore}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-techstore_admin} -d ${POSTGRES_DB:-techstore}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # In-Memory Cache, Rate Limiting & Queue: Redis 7
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: techstore-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-change_this_redis_password_in_production}", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-change_this_redis_password_in_production}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # Full-Text Search Engine: Meilisearch
+  # ============================================================================
+  meilisearch:
+    image: getmeili/meilisearch:v1.9
+    container_name: techstore-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_MASTER_KEY:-change_this_meilisearch_master_key_min_16_chars}
+      MEILI_ENV: ${NODE_ENV:-development}
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch_data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # Backend API: NestJS (Fastify)
+  # ============================================================================
+  api:
+    build:
+      context: ../
+      dockerfile: infra/docker/Dockerfile.api
+    container_name: techstore-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-techstore_admin}:${POSTGRES_PASSWORD:-change_this_to_a_secure_password_in_production}@postgres:5432/${POSTGRES_DB:-techstore}?schema=public"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change_this_redis_password_in_production}
+      MEILISEARCH_HOST: http://meilisearch:7700
+      MEILISEARCH_MASTER_KEY: ${MEILISEARCH_MASTER_KEY:-change_this_meilisearch_master_key_min_16_chars}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:3001,http://techstore.local,http://admin.techstore.local"
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # Customer Storefront: Next.js App Router
+  # ============================================================================
+  web:
+    build:
+      context: ../
+      dockerfile: infra/docker/Dockerfile.web
+    container_name: techstore-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # Admin Dashboard: Next.js App Router
+  # ============================================================================
+  admin:
+    build:
+      context: ../
+      dockerfile: infra/docker/Dockerfile.admin
+    container_name: techstore-admin
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+    networks:
+      - techstore-net
+
+  # ============================================================================
+  # Reverse Proxy & Edge Gateway: Nginx
+  # ============================================================================
+  nginx:
+    image: nginx:alpine
+    container_name: techstore-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - web
+      - admin
+      - api
+    networks:
+      - techstore-net
+
+networks:
+  techstore-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  meilisearch_data:

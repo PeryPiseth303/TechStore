@@ -1,0 +1,27 @@
+{
+  "name": "@techstore/config",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "tsconfig",
+    "eslint",
+    "tailwind"
+  ],
+  "main": "tailwind/preset.js",
+  "exports": {
+    "./eslint/base": "./eslint/base.js",
+    "./eslint/base.js": "./eslint/base.js",
+    "./eslint/next": "./eslint/next.js",
+    "./eslint/next.js": "./eslint/next.js",
+    "./eslint/nest": "./eslint/nest.js",
+    "./eslint/nest.js": "./eslint/nest.js",
+    "./tailwind/preset": "./tailwind/preset.js",
+    "./tailwind/preset.js": "./tailwind/preset.js"
+  },
+  "dependencies": {
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.14"
+  }
+}

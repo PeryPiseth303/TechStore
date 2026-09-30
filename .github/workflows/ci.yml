@@ -1,0 +1,149 @@
+name: Production CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ============================================================================
+  # 1. Security Audit, Monorepo Type-Checking & ESLint
+  # ============================================================================
+  audit-lint-and-types:
+    name: Security Audit, Types & Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js (LTS 20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependency Security Audit
+        run: pnpm audit --audit-level=high
+
+      - name: Monorepo Type Check
+        run: pnpm turbo run type-check
+
+      - name: Lint Codebase
+        run: pnpm turbo run lint
+
+  # ============================================================================
+  # 2. Automated Test Suites (Unit & Integration)
+  # ============================================================================
+  test-suites:
+    name: Unit & Security Integration Tests
+    needs: [audit-lint-and-types]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js (LTS 20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @techstore/api prisma:generate
+
+      - name: Execute Vitest Test Suites
+        run: pnpm turbo run test
+
+  # ============================================================================
+  # 3. Production Artifacts Compilation (Turbo Build)
+  # ============================================================================
+  build:
+    name: Compile Production Builds
+    needs: [test-suites]
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      NODE_ENV: production
+      STANDALONE: true
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js (LTS 20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @techstore/api prisma:generate
+
+      - name: Build All Monorepo Targets
+        run: pnpm turbo run build
+
+  # ============================================================================
+  # 4. Multi-Stage Docker Container Verification
+  # ============================================================================
+  docker-verification:
+    name: Verify Multi-Stage Dockerfiles
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate API Container Build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.api
+          push: false
+          tags: techstore-api:test
+
+      - name: Validate Storefront Container Build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.web
+          push: false
+          tags: techstore-web:test
+
+      - name: Validate Admin Container Build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.admin
+          push: false
+          tags: techstore-admin:test
