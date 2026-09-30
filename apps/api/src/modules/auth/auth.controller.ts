@@ -94,6 +94,7 @@ export class AuthController {
     if (result.requiresTwoFactor) {
       return {
         requiresTwoFactor: true,
+        requires2FA: true,
         user: result.user,
       };
     }
@@ -102,6 +103,7 @@ export class AuthController {
       this.setRefreshTokenCookie(res, result.tokens.refreshToken);
       return {
         requiresTwoFactor: false,
+        requires2FA: false,
         user: result.user,
         accessToken: result.tokens.accessToken,
         expiresIn: result.tokens.expiresIn,

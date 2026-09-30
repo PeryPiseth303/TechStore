@@ -56,19 +56,23 @@ async function bootstrap() {
     secret: process.env.COOKIE_SECRET || "fallback_dev_cookie_secret_minimum_32_bytes",
   });
 
-  // Strict CORS configuration (never wildcard in production)
-  const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000,http://localhost:3001")
+  // Robust CORS configuration supporting localhost & 127.0.0.1 with credential cookies
+  const configuredOrigins = (process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001")
     .split(",")
     .map((origin) => origin.trim());
 
   await app.register(fastifyCors as any, {
     origin: (origin: string, callback: (err: Error | null, allow: boolean) => void) => {
       // Allow requests with no origin (like mobile apps, curl, server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        configuredOrigins.includes(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ) {
         callback(null, true);
       } else {
         logger.warn(`Blocked CORS request from origin: ${origin}`);
-        callback(new Error("CORS policy violation"), false);
+        callback(null, false);
       }
     },
     credentials: true,
@@ -80,6 +84,12 @@ async function bootstrap() {
       "Accept",
       "Authorization",
       "X-CSRF-Token",
+      "x-session-id",
+      "X-Session-Id",
+      "x-turnstile-token",
+      "X-Turnstile-Token",
+      "sentry-trace",
+      "baggage",
     ],
   });
 
