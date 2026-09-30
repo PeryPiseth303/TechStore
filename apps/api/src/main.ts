@@ -29,23 +29,10 @@ async function bootstrap() {
     };
   });
 
-  fastifyInstance.addContentTypeParser(
-    "application/json",
-    { parseAs: "buffer" },
-    (req: any, body: any, done: any) => {
-      req.rawBody = body;
-      try {
-        const json = body && body.length > 0 ? JSON.parse(body.toString("utf8")) : {};
-        done(null, json);
-      } catch (err) {
-        done(err, undefined);
-      }
-    },
-  );
-
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     fastifyAdapter,
+    { rawBody: true },
   );
 
   // Global prefix for all API routes
