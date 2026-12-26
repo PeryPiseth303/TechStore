@@ -64,7 +64,6 @@ export default function CheckoutPage() {
     setErrorMessage("");
 
     try {
-      // 1. Create Order on the backend (recomputed from active cart items)
       const order = await api.orders.create({
         guestEmail: values.email,
         shippingAddress: {
@@ -79,10 +78,8 @@ export default function CheckoutPage() {
         },
       });
 
-      // 2. Request Stripe Checkout Session
       const session = await api.payments.createCheckoutSession(order.id);
 
-      // 3. Redirect to Stripe Checkout or local success page in mock mode
       if (session.url) {
         window.location.href = session.url;
       } else {
@@ -93,300 +90,311 @@ export default function CheckoutPage() {
     } catch (err: any) {
       console.error("Checkout submission failed:", err);
       setErrorMessage(
-        err.message || "Failed to initialize payment. Please verify your items and try again.",
+        err.message || "Could not start checkout. Please review your items and try again.",
       );
       setIsSubmitting(false);
     }
   };
 
-  if (items.length === 0 && !isSubmitting) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-white">Your cart is empty</h1>
-        <p className="text-xs text-neutral-400">
-          Add flagship devices before proceeding to the checkout portal.
-        </p>
-        <Link href="/products">
-          <Button variant="glow" size="sm">
-            Browse Products
-          </Button>
-        </Link>
-      </div>
-    );
-  }
+  const inputClass =
+    "w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Header */}
-      <div className="flex items-center justify-between pb-6 border-b border-white/10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-studio-border">
         <div>
           <Link
             href="/cart"
-            className="inline-flex items-center space-x-1.5 text-xs text-neutral-400 hover:text-white mb-1 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-studio-ink-secondary hover:text-studio-ink mb-2 transition-colors"
           >
-            <ArrowLeft className="h-3 w-3" />
-            <span>Return to Cart</span>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Cart</span>
           </Link>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight font-display">
-            Secure Checkout
+          <h1 className="font-display text-3xl font-bold text-studio-ink tracking-tight">
+            Checkout
           </h1>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-500/20 px-3 py-1.5 rounded-full">
-          <ShieldCheck className="h-4 w-4" />
-          <span>256-bit Encrypted Session</span>
+        <div className="inline-flex items-center gap-1.5 text-xs text-[#1b6b46] bg-[#ebf5ef] border border-[#c3e3d1] px-3 py-1.5 rounded-md w-fit">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>Encrypted Stripe Session</span>
         </div>
       </div>
 
       {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-3">
-          <AlertCircle className="h-5 w-5 text-rose-400 flex-shrink-0" />
+        <div className="p-4 rounded-lg bg-[#fceeeb] border border-[#f0c6c1] text-[#b93226] text-xs flex items-center gap-3">
+          <AlertCircle className="h-4 w-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Contact & Address Form */}
+          {/* Left Form */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Step 1: Contact Details */}
-            <div className="rounded-3xl bg-void-900 border border-white/10 p-6 space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-display">
-                1. Contact Information
+            {/* Step 1: Contact */}
+            <div className="rounded-lg bg-white border border-studio-border p-6 space-y-4">
+              <h3 className="font-mono text-xs font-semibold text-studio-ink uppercase tracking-wider">
+                01 · Contact Information
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs text-neutral-400">Email Address *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Email Address *
+                  </label>
                   <input
                     type="email"
                     {...register("email")}
-                    placeholder="john@example.com"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    placeholder="alex@example.com"
+                    className={inputClass}
                   />
                   {errors.email && (
-                    <p className="text-[11px] text-rose-400">{errors.email.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.email.message}</p>
                   )}
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs text-neutral-400">Mobile Phone *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Phone Number *
+                  </label>
                   <input
                     type="tel"
                     {...register("phone")}
                     placeholder="+1 (555) 019-2834"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    className={inputClass}
                   />
                   {errors.phone && (
-                    <p className="text-[11px] text-rose-400">{errors.phone.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.phone.message}</p>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Step 2: Shipping Destination */}
-            <div className="rounded-3xl bg-void-900 border border-white/10 p-6 space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-display">
-                2. Shipping Address
+            {/* Step 2: Shipping */}
+            <div className="rounded-lg bg-white border border-studio-border p-6 space-y-4">
+              <h3 className="font-mono text-xs font-semibold text-studio-ink uppercase tracking-wider">
+                02 · Shipping Address
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs text-neutral-400">Full Legal Name *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Full Name *
+                  </label>
                   <input
                     type="text"
                     {...register("fullName")}
-                    placeholder="Johnathan Doe"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    placeholder="Alex Mercer"
+                    className={inputClass}
                   />
                   {errors.fullName && (
-                    <p className="text-[11px] text-rose-400">{errors.fullName.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.fullName.message}</p>
                   )}
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs text-neutral-400">Street Address *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Street Address *
+                  </label>
                   <input
                     type="text"
                     {...register("line1")}
-                    placeholder="123 Silicon Boulevard"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    placeholder="123 Market Street"
+                    className={inputClass}
                   />
                   {errors.line1 && (
-                    <p className="text-[11px] text-rose-400">{errors.line1.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.line1.message}</p>
                   )}
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs text-neutral-400">Apartment, Suite, Unit (Optional)</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Apartment, Suite, Unit (Optional)
+                  </label>
                   <input
                     type="text"
                     {...register("line2")}
                     placeholder="Suite 400"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    className={inputClass}
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs text-neutral-400">City *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">City *</label>
                   <input
                     type="text"
                     {...register("city")}
                     placeholder="San Francisco"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    className={inputClass}
                   />
                   {errors.city && (
-                    <p className="text-[11px] text-rose-400">{errors.city.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.city.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs text-neutral-400">State / Region *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    State / Region *
+                  </label>
                   <input
                     type="text"
                     {...register("state")}
                     placeholder="California"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                    className={inputClass}
                   />
                   {errors.state && (
-                    <p className="text-[11px] text-rose-400">{errors.state.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.state.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs text-neutral-400">Postal / ZIP Code *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Postal / ZIP Code *
+                  </label>
                   <input
                     type="text"
                     {...register("postalCode")}
                     placeholder="94107"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500 font-mono"
+                    className={`${inputClass} font-mono`}
                   />
                   {errors.postalCode && (
-                    <p className="text-[11px] text-rose-400">{errors.postalCode.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.postalCode.message}</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs text-neutral-400">Country Code *</label>
+                  <label className="text-xs font-medium text-studio-ink-secondary">
+                    Country Code *
+                  </label>
                   <input
                     type="text"
                     maxLength={2}
                     {...register("country")}
                     placeholder="US"
-                    className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500 uppercase font-mono"
+                    className={`${inputClass} uppercase font-mono`}
                   />
                   {errors.country && (
-                    <p className="text-[11px] text-rose-400">{errors.country.message}</p>
+                    <p className="text-[11px] text-[#b93226]">{errors.country.message}</p>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Step 3: Payment Method Info */}
-            <div className="rounded-3xl bg-void-900 border border-white/10 p-6 space-y-3">
-              <div className="flex items-center space-x-2 text-sm font-bold text-white uppercase tracking-wider font-display">
-                <CreditCard className="h-4 w-4 text-primary-400" />
-                <span>3. Payment with Stripe Checkout</span>
+            {/* Step 3: Payment */}
+            <div className="rounded-lg bg-white border border-studio-border p-6 space-y-2">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-studio-ink uppercase tracking-wider">
+                <CreditCard className="h-4 w-4 text-studio-ink" />
+                <span>03 · Payment</span>
               </div>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                You will be securely redirected to Stripe&apos;s encrypted checkout portal to complete payment via Credit Card, Apple Pay, or Google Pay. We never store or touch sensitive card information.
+              <p className="text-xs text-studio-ink-secondary leading-relaxed">
+                Payment is completed through Stripe Checkout (Card, Apple Pay, or Google Pay). Card details are handled directly by Stripe and never stored on our servers.
               </p>
             </div>
           </div>
 
-          {/* Right Column: Order Review Summary */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl bg-void-900 border border-white/10 p-6 space-y-6 sticky top-24">
-              <h3 className="text-base font-bold text-white font-display">
-                Order Review ({items.length} items)
+          {/* Right Summary */}
+          <div className="lg:col-span-5">
+            <div className="rounded-lg bg-white border border-studio-border p-6 space-y-5 sticky top-24">
+              <h3 className="font-display text-base font-semibold text-studio-ink">
+                Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
               </h3>
 
-              {/* Items List */}
-              <div className="max-h-60 overflow-y-auto space-y-3 pr-1 divide-y divide-white/5">
-                {items.map((item) => (
-                  <div key={item.id} className="pt-3 first:pt-0 flex items-center justify-between">
-                    <div className="flex items-center space-x-3 min-w-0">
-                      <div className="relative h-12 w-12 rounded-lg bg-void-850 border border-white/5 overflow-hidden flex-shrink-0">
-                        {item.imageUrl ? (
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.productTitle}
-                            fill
-                            className="object-cover"
-                          />
-                        ) : null}
+              {items.length === 0 ? (
+                <div className="py-6 text-center space-y-3 border-y border-studio-border">
+                  <p className="text-xs text-studio-ink-muted">Your bag is currently empty.</p>
+                  <Link href="/products">
+                    <Button variant="outline" size="sm">
+                      Browse Catalog
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="max-h-60 overflow-y-auto space-y-3 pr-1 divide-y divide-studio-border">
+                  {items.map((item) => (
+                    <div key={item.id} className="pt-3 first:pt-0 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative h-12 w-12 rounded bg-studio-subtle border border-studio-border overflow-hidden flex-shrink-0">
+                          {item.imageUrl ? (
+                            <Image
+                              src={item.imageUrl}
+                              alt={item.productTitle}
+                              fill
+                              className="object-cover"
+                            />
+                          ) : null}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-studio-ink truncate max-w-[170px]">
+                            {item.productTitle}
+                          </div>
+                          <div className="text-[11px] text-studio-ink-muted truncate">
+                            Qty {item.quantity} · {item.variantName}
+                          </div>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-white truncate max-w-[160px]">
-                          {item.productTitle}
-                        </div>
-                        <div className="text-[10px] text-neutral-400 truncate">
-                          Qty: {item.quantity} • {item.variantName}
-                        </div>
+
+                      <div className="font-mono text-xs font-semibold text-studio-ink tabular-nums">
+                        {formatPrice(item.price * item.quantity)}
                       </div>
                     </div>
+                  ))}
+                </div>
+              )}
 
-                    <div className="text-xs font-mono font-bold text-white">
-                      {formatPrice(item.price * item.quantity)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Price Calculations */}
-              <div className="space-y-2 text-xs text-neutral-400 pt-4 border-t border-white/10">
+              <div className="space-y-2 text-xs text-studio-ink-secondary pt-4 border-t border-studio-border">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-mono text-white">{formatPrice(subtotal)}</span>
+                  <span className="font-mono text-studio-ink tabular-nums">{formatPrice(subtotal)}</span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-emerald-400">
-                    <span>Coupon Discount</span>
-                    <span className="font-mono">-{formatPrice(discount)}</span>
+                  <div className="flex justify-between text-[#1b6b46]">
+                    <span>Discount</span>
+                    <span className="font-mono tabular-nums">-{formatPrice(discount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span>Insured Shipping</span>
-                  <span className="font-mono text-white">
+                  <span className="font-mono text-studio-ink tabular-nums">
                     {shippingFee === 0 ? "FREE" : formatPrice(shippingFee)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Estimated Sales Tax</span>
-                  <span className="font-mono text-white">{formatPrice(tax)}</span>
+                  <span>Estimated Tax</span>
+                  <span className="font-mono text-studio-ink tabular-nums">{formatPrice(tax)}</span>
                 </div>
 
-                <div className="flex justify-between text-base font-extrabold text-white pt-4 border-t border-white/10">
-                  <span>Total Amount</span>
-                  <span className="font-mono text-primary-400 text-lg">
+                <div className="flex justify-between text-base font-semibold text-studio-ink pt-4 border-t border-studio-border">
+                  <span>Total Due</span>
+                  <span className="font-mono text-lg tabular-nums">
                     {formatPrice(total)}
                   </span>
                 </div>
               </div>
 
-              {/* Checkout Submit Button */}
               <Button
                 type="submit"
-                variant="glow"
+                variant="default"
                 size="lg"
-                disabled={isSubmitting}
-                className="w-full flex items-center justify-center space-x-2"
+                disabled={isSubmitting || items.length === 0}
+                className="w-full flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Redirecting to Stripe...</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="h-4 w-4 mr-1.5" />
-                    <span>Proceed to Stripe Checkout</span>
-                    <ArrowRight className="h-4 w-4 ml-1" />
+                    <Lock className="h-4 w-4" />
+                    <span>Continue to Payment</span>
+                    <ArrowRight className="h-4 w-4" />
                   </>
                 )}
               </Button>
 
-              <div className="text-center text-[11px] text-neutral-500">
+              <p className="text-center text-[11px] text-studio-ink-muted">
                 By placing your order you agree to our Terms of Sale and Privacy Policy.
-              </div>
+              </p>
             </div>
           </div>
         </div>

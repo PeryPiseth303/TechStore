@@ -40,19 +40,19 @@ export function BentoCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-void-900/60 p-6 backdrop-blur-xl transition-all duration-300 hover:border-primary-500/40 hover:shadow-glow-card",
+        "group relative flex flex-col justify-between overflow-hidden rounded-lg border border-studio-border bg-white p-5 transition-colors duration-200 hover:border-studio-border-strong",
         span,
         className,
       )}
       {...props}
     >
-      {header && <div className="mb-4 overflow-hidden rounded-xl">{header}</div>}
-      <div className="transition duration-200 group-hover:translate-x-1">
-        {icon && <div className="mb-2 text-primary-400">{icon}</div>}
-        <div className="font-sans font-bold text-neutral-100 text-lg mb-1">
+      {header && <div className="mb-4 overflow-hidden rounded-md">{header}</div>}
+      <div>
+        {icon && <div className="mb-2 text-studio-ink-secondary">{icon}</div>}
+        <div className="font-display font-semibold text-studio-ink text-lg tracking-tight mb-1">
           {title}
         </div>
-        <div className="font-sans font-normal text-neutral-400 text-sm">
+        <div className="font-sans text-studio-ink-secondary text-sm leading-relaxed">
           {description}
         </div>
       </div>

@@ -43,81 +43,81 @@ export function ReviewsList({
         comment: newComment.trim(),
       });
       setReviews([created, ...reviews]);
-      setSuccessMsg("Your review has been successfully published!");
+      setSuccessMsg("Your review has been published.");
       setShowForm(false);
       setNewTitle("");
       setNewComment("");
     } catch (err: any) {
-      setErrorMsg(err.message || "Failed to submit review. Please ensure you are logged in.");
+      setErrorMsg(err.message || "Please sign in to submit a review.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-8">
-      {/* Reviews Summary Header */}
-      <div className="rounded-2xl bg-void-900 border border-white/10 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center space-x-6">
-          <div className="text-center md:text-left">
-            <div className="text-4xl font-extrabold text-white font-mono">
-              {rating > 0 ? rating.toFixed(1) : "5.0"}
-            </div>
-            <div className="flex text-amber-400 my-1 justify-center md:justify-start">
+    <div className="space-y-6">
+      {/* Summary Header */}
+      <div className="rounded-lg bg-white border border-studio-border p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="flex items-center gap-5">
+          <div className="font-mono text-4xl font-semibold text-studio-ink tabular-nums">
+            {rating > 0 ? rating.toFixed(1) : "5.0"}
+          </div>
+          <div className="space-y-1">
+            <div className="flex text-studio-ink">
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
                   key={s}
                   className={`h-4 w-4 ${
                     s <= Math.round(rating || 5)
-                      ? "fill-current text-amber-400"
-                      : "text-neutral-600"
+                      ? "fill-studio-ink text-studio-ink"
+                      : "text-studio-border-strong"
                   }`}
                 />
               ))}
             </div>
-            <div className="text-xs text-neutral-400">
-              Based on {reviewCount || reviews.length} verified customer reviews
+            <div className="text-xs text-studio-ink-muted">
+              Based on {reviewCount || reviews.length} customer reviews
             </div>
           </div>
         </div>
 
         <Button
-          variant="glow"
+          variant="outline"
           size="sm"
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center space-x-2"
+          className="flex items-center gap-2"
         >
-          <MessageSquarePlus className="h-4 w-4" />
-          <span>{showForm ? "Cancel Review" : "Write a Review"}</span>
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+          <span>{showForm ? "Cancel" : "Write a Review"}</span>
         </Button>
       </div>
 
-      {/* Review Submission Form */}
+      {/* Review Form */}
       {showForm && (
         <form
           onSubmit={handleSubmitReview}
-          className="rounded-2xl bg-void-850 border border-primary-500/30 p-6 space-y-4 animate-fade-in"
+          className="rounded-lg bg-white border border-studio-border-strong p-6 space-y-4 animate-fade-in"
         >
-          <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-            Share Your Experience
+          <h4 className="font-mono text-xs font-semibold text-studio-ink uppercase tracking-wider">
+            New Review
           </h4>
 
-          {/* Rating stars selector */}
-          <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Rating</label>
-            <div className="flex space-x-2">
+          <div className="space-y-1.5">
+            <label className="text-xs text-studio-ink-secondary">Rating</label>
+            <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   type="button"
                   key={star}
                   onClick={() => setNewRating(star)}
-                  className="p-1 hover:scale-110 transition-transform"
+                  className="p-1"
+                  aria-label={`Rate ${star} stars`}
                 >
                   <Star
-                    className={`h-6 w-6 ${
+                    className={`h-5 w-5 ${
                       star <= newRating
-                        ? "text-amber-400 fill-current"
-                        : "text-neutral-600"
+                        ? "text-studio-ink fill-studio-ink"
+                        : "text-studio-border-strong"
                     }`}
                   />
                 </button>
@@ -126,36 +126,34 @@ export function ReviewsList({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Review Title (Optional)</label>
+            <label className="text-xs text-studio-ink-secondary">Headline (optional)</label>
             <input
               type="text"
-              placeholder="e.g. Unbelievable performance and battery life"
+              placeholder="e.g. Solid build quality and all-day battery"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              className="w-full bg-void-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Your Feedback</label>
+            <label className="text-xs text-studio-ink-secondary">Review</label>
             <textarea
               rows={4}
               required
-              placeholder="Detail what you love about the build quality, speed, or features..."
+              placeholder="Share what stood out in daily use..."
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
-              className="w-full bg-void-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
             />
           </div>
 
-          {errorMsg && <p className="text-xs text-rose-400">{errorMsg}</p>}
-          {successMsg && (
-            <p className="text-xs text-emerald-400">{successMsg}</p>
-          )}
+          {errorMsg && <p className="text-xs text-[#b93226]">{errorMsg}</p>}
+          {successMsg && <p className="text-xs text-[#1b6b46]">{successMsg}</p>}
 
           <Button
             type="submit"
-            variant="glow"
+            variant="default"
             size="sm"
             disabled={isSubmitting || !newComment.trim()}
           >
@@ -164,45 +162,44 @@ export function ReviewsList({
         </form>
       )}
 
-      {/* Reviews List */}
-      <div className="space-y-4">
+      {/* List */}
+      <div className="divide-y divide-studio-border rounded-lg border border-studio-border bg-white">
         {reviews.length === 0 ? (
-          <div className="py-8 text-center text-neutral-500 text-sm">
-            Be the first to review this product.
+          <div className="py-10 text-center text-studio-ink-muted text-sm">
+            No reviews yet. Be the first to share your experience.
           </div>
         ) : (
           reviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="rounded-2xl bg-void-900 border border-white/5 p-5 space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="h-9 w-9 rounded-full bg-primary-950/60 border border-primary-500/20 flex items-center justify-center text-xs font-bold text-primary-400">
-                    {rev.user?.name ? rev.user.name.charAt(0).toUpperCase() : "U"}
+            <div key={rev.id} className="p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-studio-subtle border border-studio-border flex items-center justify-center font-mono text-xs font-semibold text-studio-ink">
+                    {rev.user?.name ? rev.user.name.charAt(0).toUpperCase() : "C"}
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white flex items-center space-x-2">
-                      <span>{rev.user?.name || "Verified Customer"}</span>
+                    <div className="text-xs font-semibold text-studio-ink flex items-center gap-2">
+                      <span>{rev.user?.name || "Customer"}</span>
                       {rev.isVerifiedPurchase && (
-                        <span className="flex items-center text-[10px] text-emerald-400 font-normal">
-                          <CheckCircle2 className="h-3 w-3 mr-0.5" />
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-[#1b6b46]">
+                          <CheckCircle2 className="h-3 w-3" />
                           Verified Buyer
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-neutral-500">
+                    <div className="font-mono text-[10px] text-studio-ink-muted">
                       {formatDate(rev.createdAt)}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex text-amber-400">
+                <div className="flex">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
                       key={s}
                       className={`h-3 w-3 ${
-                        s <= rev.rating ? "fill-current" : "text-neutral-700"
+                        s <= rev.rating
+                          ? "fill-studio-ink text-studio-ink"
+                          : "text-studio-border-strong"
                       }`}
                     />
                   ))}
@@ -210,9 +207,9 @@ export function ReviewsList({
               </div>
 
               {rev.title && (
-                <div className="text-xs font-bold text-white">{rev.title}</div>
+                <div className="text-sm font-semibold text-studio-ink">{rev.title}</div>
               )}
-              <p className="text-xs text-neutral-300 leading-relaxed">
+              <p className="text-sm text-studio-ink-secondary leading-relaxed">
                 {rev.comment}
               </p>
             </div>

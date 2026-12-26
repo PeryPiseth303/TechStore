@@ -1,15 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import {
-  Flame,
-  Tag,
-  Clock,
-  Sparkles,
-  ShieldCheck,
-  Truck,
-  RotateCcw,
-  Zap,
-} from "lucide-react";
+import { ShieldCheck, Truck, RotateCcw, ArrowRight, Tag } from "lucide-react";
 import { ProductCard } from "../../components/product-card";
 import { DealsHeader } from "./deals-client";
 import { api } from "../../lib/api";
@@ -17,9 +8,9 @@ import { api } from "../../lib/api";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Exclusive Tech Deals & Flash Sales | TechStore",
+  title: "Current Offers & Seasonal Pricing | TECHSTORE",
   description:
-    "Save big on flagship hardware, laptops, smartphones, and audio gear. Verified discounts and limited-time hardware promotional codes.",
+    "Limited-run pricing on selected smartphones, laptops, headphones, and desk hardware.",
 };
 
 export default async function DealsPage({
@@ -36,17 +27,15 @@ export default async function DealsPage({
     console.error("Failed to load deals from API:", err);
   }
 
-  // Filter deals based on active filter tab
   const activeFilter = searchParams.filter || "all";
 
   const dealProducts = products.map((p) => {
-    // Ensure product has a simulated deal discount if compareAtPrice is missing
     const defaultVariant = p.variants?.[0];
     const basePrice = p.basePrice;
     const compareAt =
       defaultVariant?.compareAtPrice && defaultVariant.compareAtPrice > basePrice
         ? defaultVariant.compareAtPrice
-        : Math.round(basePrice * 1.15); // 15% discount comparison
+        : Math.round(basePrice * 1.15);
 
     return {
       ...p,
@@ -70,108 +59,97 @@ export default async function DealsPage({
   });
 
   const filteredDeals = dealProducts.filter((product) => {
-    if (activeFilter === "under500") {
-      return product.basePrice <= 50000;
-    }
-    if (activeFilter === "flagships") {
-      return product.basePrice >= 100000;
-    }
-    if (activeFilter === "top-rated") {
-      return product.rating >= 4.8;
-    }
+    if (activeFilter === "under500") return product.basePrice <= 50000;
+    if (activeFilter === "flagships") return product.basePrice >= 100000;
+    if (activeFilter === "top-rated") return product.rating >= 4.8;
     return true;
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      {/* Interactive Hero Banner with Live Countdown & Coupons */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <DealsHeader activeFilter={activeFilter} />
 
-      {/* Perks Ribbon */}
+      {/* Store Guarantees */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-void-900 border border-white/10">
-          <div className="h-10 w-10 rounded-xl bg-primary-500/10 border border-primary-500/20 flex items-center justify-center text-primary-400">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-white border border-studio-border">
+          <ShieldCheck className="h-4 w-4 text-studio-ink mt-0.5 flex-shrink-0" />
           <div>
-            <div className="text-xs font-bold text-white">Price Match Guarantee</div>
-            <div className="text-[11px] text-neutral-400">Lowest official price matched</div>
+            <div className="text-xs font-semibold text-studio-ink">Price Match Guarantee</div>
+            <div className="text-xs text-studio-ink-muted mt-0.5">
+              Matched against authorized US retailers
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-void-900 border border-white/10">
-          <div className="h-10 w-10 rounded-xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center text-accent-cyan">
-            <Truck className="h-5 w-5" />
-          </div>
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-white border border-studio-border">
+          <Truck className="h-4 w-4 text-studio-ink mt-0.5 flex-shrink-0" />
           <div>
-            <div className="text-xs font-bold text-white">Free Express Shipping</div>
-            <div className="text-[11px] text-neutral-400">Next-day insured delivery on $99+</div>
+            <div className="text-xs font-semibold text-studio-ink">Free Express Shipping</div>
+            <div className="text-xs text-studio-ink-muted mt-0.5">
+              Insured delivery on orders $100+
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3.5 p-4 rounded-2xl bg-void-900 border border-white/10">
-          <div className="h-10 w-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-            <RotateCcw className="h-5 w-5" />
-          </div>
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-white border border-studio-border">
+          <RotateCcw className="h-4 w-4 text-studio-ink mt-0.5 flex-shrink-0" />
           <div>
-            <div className="text-xs font-bold text-white">30-Day Risk-Free Trial</div>
-            <div className="text-[11px] text-neutral-400">Zero restocking fees on returns</div>
+            <div className="text-xs font-semibold text-studio-ink">30-Day Open-Box Trial</div>
+            <div className="text-xs text-studio-ink-muted mt-0.5">
+              No restocking fees on returned hardware
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Deal Products Section */}
+      {/* Product Grid */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
-              <Flame className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-white">
-                {activeFilter === "under500"
-                  ? "Deals Under $500"
-                  : activeFilter === "flagships"
-                  ? "Flagship Hardware Sales"
-                  : activeFilter === "top-rated"
-                  ? "Top Rated Deals (4.8★+)"
-                  : "All Verified Hardware Deals"}
-              </h2>
-              <p className="text-xs text-neutral-400">
-                Showing {filteredDeals.length} limited-time offers
-              </p>
-            </div>
+        <div className="flex items-end justify-between border-b border-studio-border pb-4">
+          <div>
+            <h2 className="font-display text-xl font-bold text-studio-ink">
+              {activeFilter === "under500"
+                ? "Under $500"
+                : activeFilter === "flagships"
+                ? "Flagship Hardware"
+                : activeFilter === "top-rated"
+                ? "Highest Rated (4.8+)"
+                : "All Current Offers"}
+            </h2>
+            <p className="font-mono text-xs text-studio-ink-muted mt-0.5 tabular-nums">
+              {filteredDeals.length} items available
+            </p>
           </div>
 
           <Link
             href="/products"
-            className="text-xs font-semibold text-primary-400 hover:text-primary-300 flex items-center space-x-1"
+            className="text-xs font-medium text-studio-ink hover:text-studio-signal inline-flex items-center gap-1 transition-colors"
           >
-            <span>View Full Catalog</span>
-            <Zap className="h-3.5 w-3.5 ml-1" />
+            <span>Full Catalog</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        {/* Deals Grid */}
         {filteredDeals.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredDeals.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 bg-void-900 rounded-3xl border border-white/10 space-y-3">
-            <Flame className="h-10 w-10 text-neutral-600 mx-auto" />
-            <h3 className="text-base font-bold text-white">No deals in this category</h3>
-            <p className="text-xs text-neutral-400">
-              Check back soon or explore our full hardware catalog.
+          <div className="text-center py-16 bg-white rounded-lg border border-studio-border space-y-3">
+            <Tag className="h-8 w-8 text-studio-ink-muted mx-auto" />
+            <h3 className="font-display text-base font-semibold text-studio-ink">
+              No offers in this filter
+            </h3>
+            <p className="text-xs text-studio-ink-secondary">
+              Switch tabs or browse our complete catalog.
             </p>
             <div className="pt-2">
               <Link
                 href="/deals"
-                className="px-4 py-2 rounded-xl bg-void-800 text-xs font-semibold text-white hover:bg-white/10 transition-colors inline-block"
+                className="px-4 py-2 rounded-md bg-studio-ink text-xs font-medium text-studio-canvas hover:bg-[#2a2926] transition-colors inline-block"
               >
-                Reset Filter
+                Show All Offers
               </Link>
             </div>
           </div>

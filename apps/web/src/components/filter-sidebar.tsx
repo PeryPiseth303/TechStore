@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Filter, RotateCcw, Star } from "lucide-react";
+import { RotateCcw, Star } from "lucide-react";
 import { Button } from "@techstore/ui";
 
 interface FilterSidebarProps {
@@ -22,8 +22,12 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
   const currentRams = searchParams.getAll("ram");
   const currentStorages = searchParams.getAll("storage");
 
-  const [minPrice, setMinPrice] = React.useState(currentMinPrice);
-  const [maxPrice, setMaxPrice] = React.useState(currentMaxPrice);
+  const [minPrice, setMinPrice] = React.useState(
+    currentMinPrice ? String(Number(currentMinPrice) / 100) : "",
+  );
+  const [maxPrice, setMaxPrice] = React.useState(
+    currentMaxPrice ? String(Number(currentMaxPrice) / 100) : "",
+  );
 
   const updateFilters = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -54,12 +58,12 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
     e.preventDefault();
     const params = new URLSearchParams(searchParams.toString());
     if (minPrice) {
-      params.set("minPrice", String(Number(minPrice) * 100)); // convert USD to cents
+      params.set("minPrice", String(Math.round(Number(minPrice) * 100)));
     } else {
       params.delete("minPrice");
     }
     if (maxPrice) {
-      params.set("maxPrice", String(Number(maxPrice) * 100)); // convert USD to cents
+      params.set("maxPrice", String(Math.round(Number(maxPrice) * 100)));
     } else {
       params.delete("maxPrice");
     }
@@ -68,6 +72,8 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
   };
 
   const handleReset = () => {
+    setMinPrice("");
+    setMaxPrice("");
     router.push("/products");
   };
 
@@ -84,19 +90,16 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
   const storageOptions = ["128GB", "256GB", "512GB", "1TB", "2TB"];
 
   return (
-    <aside className="w-full space-y-6 text-sm text-neutral-300">
+    <aside className="w-full space-y-6 text-sm text-studio-ink-secondary">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-white/10">
-        <div className="flex items-center space-x-2">
-          <Filter className="h-4 w-4 text-primary-400" />
-          <span className="font-bold text-white uppercase text-xs tracking-wider">
-            Filters
-          </span>
-        </div>
+      <div className="flex items-center justify-between pb-3 border-b border-studio-border">
+        <span className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Refine Catalog
+        </span>
         {hasActiveFilters && (
           <button
             onClick={handleReset}
-            className="flex items-center space-x-1 text-xs text-neutral-400 hover:text-white transition-colors"
+            className="flex items-center gap-1 text-xs text-studio-signal hover:underline"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>
@@ -106,16 +109,16 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
 
       {/* Categories */}
       <div className="space-y-2">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-          Categories
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Category
         </h4>
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           <button
             onClick={() => updateFilters("categorySlug", null)}
-            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between ${
+            className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between ${
               !currentCategory
-                ? "bg-primary-500/20 text-primary-300 font-semibold border border-primary-500/30"
-                : "text-neutral-400 hover:text-white hover:bg-white/5"
+                ? "bg-studio-ink text-studio-canvas font-medium"
+                : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
             }`}
           >
             <span>All Categories</span>
@@ -127,15 +130,19 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
               <button
                 key={cat.id}
                 onClick={() => updateFilters("categorySlug", isSelected ? null : cat.slug)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between ${
+                className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between ${
                   isSelected
-                    ? "bg-primary-500/20 text-primary-300 font-semibold border border-primary-500/30"
-                    : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    ? "bg-studio-ink text-studio-canvas font-medium"
+                    : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
                 }`}
               >
                 <span>{cat.name}</span>
                 {cat._count?.products !== undefined && (
-                  <span className="text-[10px] text-neutral-500 font-mono">
+                  <span
+                    className={`text-[10px] font-mono tabular-nums ${
+                      isSelected ? "text-studio-canvas/70" : "text-studio-ink-muted"
+                    }`}
+                  >
                     {cat._count.products}
                   </span>
                 )}
@@ -146,26 +153,30 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
       </div>
 
       {/* Brands */}
-      <div className="space-y-2 pt-2 border-t border-white/5">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-          Brands
+      <div className="space-y-2 pt-4 border-t border-studio-border">
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Brand
         </h4>
-        <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+        <div className="space-y-0.5 max-h-48 overflow-y-auto pr-1">
           {brands.map((brand) => {
             const isSelected = currentBrand === brand.slug;
             return (
               <button
                 key={brand.id}
                 onClick={() => updateFilters("brandSlug", isSelected ? null : brand.slug)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between ${
+                className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between ${
                   isSelected
-                    ? "bg-primary-500/20 text-primary-300 font-semibold border border-primary-500/30"
-                    : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    ? "bg-studio-ink text-studio-canvas font-medium"
+                    : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
                 }`}
               >
                 <span>{brand.name}</span>
                 {brand._count?.products !== undefined && (
-                  <span className="text-[10px] text-neutral-500 font-mono">
+                  <span
+                    className={`text-[10px] font-mono tabular-nums ${
+                      isSelected ? "text-studio-canvas/70" : "text-studio-ink-muted"
+                    }`}
+                  >
                     {brand._count.products}
                   </span>
                 )}
@@ -175,46 +186,50 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
         </div>
       </div>
 
-      {/* Price Range Filter */}
-      <div className="space-y-2 pt-2 border-t border-white/5">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-          Price Range ($ USD)
+      {/* Price Range */}
+      <div className="space-y-2.5 pt-4 border-t border-studio-border">
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Price (USD)
         </h4>
-        <form onSubmit={handlePriceSubmit} className="space-y-2">
+        <form onSubmit={handlePriceSubmit} className="space-y-2.5">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] text-neutral-500 block mb-1">Min ($)</label>
+              <label className="text-[10px] font-mono text-studio-ink-muted block mb-1">
+                Min
+              </label>
               <input
                 type="number"
                 min="0"
                 placeholder="0"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full bg-void-850 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-2.5 py-1.5 text-xs font-mono text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
               />
             </div>
             <div>
-              <label className="text-[10px] text-neutral-500 block mb-1">Max ($)</label>
+              <label className="text-[10px] font-mono text-studio-ink-muted block mb-1">
+                Max
+              </label>
               <input
                 type="number"
                 min="0"
                 placeholder="4000"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-full bg-void-850 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-2.5 py-1.5 text-xs font-mono text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
               />
             </div>
           </div>
-          <Button type="submit" variant="glass" size="sm" className="w-full text-xs py-1">
-            Apply Price
+          <Button type="submit" variant="outline" size="sm" className="w-full h-8 text-xs">
+            Apply Range
           </Button>
         </form>
       </div>
 
-      {/* Unified RAM Memory */}
-      <div className="space-y-2 pt-2 border-t border-white/5">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-          Unified Memory (RAM)
+      {/* Memory */}
+      <div className="space-y-2.5 pt-4 border-t border-studio-border">
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Memory (RAM)
         </h4>
         <div className="flex flex-wrap gap-1.5">
           {ramOptions.map((ram) => {
@@ -224,10 +239,10 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
                 key={ram}
                 type="button"
                 onClick={() => toggleArrayFilter("ram", ram)}
-                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
+                className={`px-2.5 py-1 rounded text-xs font-mono transition-colors border ${
                   isChecked
-                    ? "bg-primary-500 text-white border-primary-400 font-bold"
-                    : "bg-void-850 text-neutral-300 border-white/10 hover:border-white/20"
+                    ? "bg-studio-ink text-studio-canvas border-studio-ink font-medium"
+                    : "bg-studio-canvas text-studio-ink-secondary border-studio-border hover:border-studio-border-strong hover:text-studio-ink"
                 }`}
               >
                 {ram}
@@ -237,10 +252,10 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
         </div>
       </div>
 
-      {/* Solid State Storage */}
-      <div className="space-y-2 pt-2 border-t border-white/5">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-          Fast Storage (SSD)
+      {/* Storage */}
+      <div className="space-y-2.5 pt-4 border-t border-studio-border">
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
+          Storage
         </h4>
         <div className="flex flex-wrap gap-1.5">
           {storageOptions.map((storage) => {
@@ -250,10 +265,10 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
                 key={storage}
                 type="button"
                 onClick={() => toggleArrayFilter("storage", storage)}
-                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
+                className={`px-2.5 py-1 rounded text-xs font-mono transition-colors border ${
                   isChecked
-                    ? "bg-accent-violet text-white border-accent-violet font-bold"
-                    : "bg-void-850 text-neutral-300 border-white/10 hover:border-white/20"
+                    ? "bg-studio-ink text-studio-canvas border-studio-ink font-medium"
+                    : "bg-studio-canvas text-studio-ink-secondary border-studio-border hover:border-studio-border-strong hover:text-studio-ink"
                 }`}
               >
                 {storage}
@@ -263,9 +278,9 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
         </div>
       </div>
 
-      {/* Rating Filter */}
-      <div className="space-y-2 pt-2 border-t border-white/5">
-        <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
+      {/* Rating */}
+      <div className="space-y-2 pt-4 border-t border-studio-border">
+        <h4 className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider">
           Customer Rating
         </h4>
         <div className="space-y-1">
@@ -275,16 +290,14 @@ export function FilterSidebar({ categories = [], brands = [] }: FilterSidebarPro
               <button
                 key={r}
                 onClick={() => updateFilters("minRating", isSelected ? null : String(r))}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center space-x-2 ${
+                className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center gap-2 ${
                   isSelected
-                    ? "bg-primary-500/20 text-white font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    ? "bg-studio-ink text-studio-canvas font-medium"
+                    : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
                 }`}
               >
-                <div className="flex text-amber-400">
-                  <Star className="h-3 w-3 fill-current" />
-                </div>
-                <span>{r} Stars & Above</span>
+                <Star className={`h-3 w-3 ${isSelected ? "fill-studio-canvas" : "fill-studio-ink"}`} />
+                <span>{r}.0 &amp; above</span>
               </button>
             );
           })}

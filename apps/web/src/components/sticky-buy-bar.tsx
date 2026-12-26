@@ -18,12 +18,7 @@ export function StickyBuyBar({ productTitle, selectedVariant }: StickyBuyBarProp
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show when scrolled down more than 400px
-      if (window.scrollY > 400) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(window.scrollY > 400);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -38,34 +33,34 @@ export function StickyBuyBar({ productTitle, selectedVariant }: StickyBuyBarProp
   };
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-void-900/95 border-t border-white/10 p-3 px-4 backdrop-blur-xl animate-slide-up flex items-center justify-between shadow-2xl">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-studio-border p-3 px-4 backdrop-blur-sm animate-slide-up flex items-center justify-between shadow-studio-md">
       <div className="min-w-0 pr-3">
-        <div className="text-xs font-bold text-white truncate">{productTitle}</div>
-        <div className="flex items-center space-x-2">
-          <span className="text-xs text-neutral-400 truncate">
+        <div className="text-xs font-semibold text-studio-ink truncate">{productTitle}</div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-studio-ink-muted truncate">
             {selectedVariant.name}
           </span>
-          <span className="text-sm font-extrabold text-primary-400 font-mono">
+          <span className="font-mono text-xs font-semibold text-studio-ink tabular-nums">
             {formatPrice(selectedVariant.price)}
           </span>
         </div>
       </div>
 
       <Button
-        variant="glow"
+        variant="default"
         size="sm"
         disabled={isLoading || selectedVariant.stock <= 0}
         onClick={handleAddToCart}
-        className="flex-shrink-0 flex items-center space-x-1.5"
+        className="flex-shrink-0 flex items-center gap-1.5"
       >
         {isAdded ? (
           <>
-            <Check className="h-4 w-4" />
+            <Check className="h-3.5 w-3.5" />
             <span>Added</span>
           </>
         ) : (
           <>
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-3.5 w-3.5" />
             <span>Add to Cart</span>
           </>
         )}

@@ -10,14 +10,19 @@ interface ProductGalleryProps {
   has3dModel?: boolean;
 }
 
+const FALLBACK_GALLERY_IMAGE =
+  "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?q=80&w=1200&auto=format&fit=crop";
+
 export function ProductGallery({ images, title, has3dModel }: ProductGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
 
-  const activeImage =
-    images[selectedIndex] ||
-    "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format&fit=crop";
+  const rawActiveImage = images[selectedIndex] || FALLBACK_GALLERY_IMAGE;
+  const activeImage = failedUrls[rawActiveImage]
+    ? FALLBACK_GALLERY_IMAGE
+    : rawActiveImage;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
@@ -27,10 +32,10 @@ export function ProductGallery({ images, title, has3dModel }: ProductGalleryProp
   };
 
   return (
-    <div className="space-y-4">
-      {/* Main Image Stage with Hover Zoom */}
+    <div className="space-y-3">
+      {/* Main Studio Stage */}
       <div
-        className="relative h-[380px] sm:h-[480px] w-full rounded-2xl bg-void-900 border border-white/10 overflow-hidden cursor-crosshair group flex items-center justify-center"
+        className="relative h-[380px] sm:h-[520px] w-full rounded-lg bg-studio-subtle border border-studio-border overflow-hidden cursor-zoom-in group flex items-center justify-center"
         onMouseEnter={() => setIsZoomed(true)}
         onMouseLeave={() => setIsZoomed(false)}
         onMouseMove={handleMouseMove}
@@ -41,8 +46,11 @@ export function ProductGallery({ images, title, has3dModel }: ProductGalleryProp
             alt={title}
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className={`object-contain p-6 transition-transform duration-200 ${
+            sizes="(max-width: 768px) 100vw, 55vw"
+            onError={() =>
+              setFailedUrls((prev) => ({ ...prev, [rawActiveImage]: true }))
+            }
+            className={`object-cover transition-transform duration-200 ${
               isZoomed ? "scale-150" : "scale-100"
             }`}
             style={
@@ -56,28 +64,28 @@ export function ProductGallery({ images, title, has3dModel }: ProductGalleryProp
         </div>
 
         {has3dModel && (
-          <div className="absolute top-4 right-4 flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-void-950/80 border border-white/10 backdrop-blur-md text-xs text-white">
-            <Box className="h-4 w-4 text-primary-400" />
-            <span>3D Interactive Asset</span>
+          <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/95 border border-studio-border text-[11px] font-mono text-studio-ink">
+            <Box className="h-3.5 w-3.5" />
+            <span>3D View</span>
           </div>
         )}
 
-        <div className="absolute bottom-3 left-4 text-[11px] text-neutral-500 pointer-events-none group-hover:opacity-0 transition-opacity">
-          Hover to zoom with 1.5x magnification
+        <div className="absolute bottom-3 left-3.5 px-2 py-0.5 rounded-sm bg-white/85 border border-studio-border font-mono text-[10px] text-studio-ink-secondary pointer-events-none group-hover:opacity-0 transition-opacity">
+          Hover to inspect
         </div>
       </div>
 
-      {/* Thumbnails Row */}
+      {/* Thumbnail Strip */}
       {images.length > 1 && (
-        <div className="flex items-center space-x-3 overflow-x-auto pb-2">
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
           {images.map((img, idx) => (
             <button
               key={idx}
               onClick={() => setSelectedIndex(idx)}
-              className={`relative h-20 w-20 rounded-xl bg-void-900 border overflow-hidden flex-shrink-0 transition-all ${
+              className={`relative h-20 w-20 rounded-md bg-studio-subtle border overflow-hidden flex-shrink-0 transition-all ${
                 selectedIndex === idx
-                  ? "border-primary-500 shadow-glow-sm scale-105"
-                  : "border-white/10 hover:border-white/30 opacity-70 hover:opacity-100"
+                  ? "border-studio-ink ring-1 ring-studio-ink"
+                  : "border-studio-border hover:border-studio-border-strong opacity-75 hover:opacity-100"
               }`}
             >
               <Image

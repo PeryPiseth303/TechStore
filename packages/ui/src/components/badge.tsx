@@ -3,20 +3,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-medium tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary/20 text-primary-300 border-primary/30",
+          "border-studio-border bg-studio-subtle text-studio-ink",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "border-studio-border bg-white text-studio-ink-secondary",
         destructive:
-          "border-transparent bg-destructive/20 text-red-400 border-destructive/30",
-        outline: "text-foreground border-border",
-        neon: "border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan shadow-glow-cyan",
-        violet: "border-accent-violet/40 bg-accent-violet/10 text-accent-violet",
-        success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+          "border-[#f0c6c1] bg-[#fceeeb] text-[#b93226]",
+        outline:
+          "border-studio-border-strong bg-transparent text-studio-ink",
+        neon:
+          "border-studio-border bg-studio-subtle text-studio-ink font-mono",
+        violet:
+          "border-[#f0c6c1] bg-[#fdf2ee] text-studio-signal font-mono",
+        success:
+          "border-[#c3e3d1] bg-[#ebf5ef] text-[#1b6b46]",
       },
     },
     defaultVariants: {

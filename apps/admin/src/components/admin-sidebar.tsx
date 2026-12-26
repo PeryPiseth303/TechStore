@@ -11,7 +11,6 @@ import {
   Tag,
   ShieldAlert,
   LogOut,
-  Zap,
 } from "lucide-react";
 import { useAdminAuth } from "../lib/auth-context";
 
@@ -20,34 +19,36 @@ export function AdminSidebar() {
   const { user, logout, hasRole } = useAdminAuth();
 
   const navItems = [
-    { label: "Dashboard", href: "/", icon: LayoutDashboard },
+    { label: "Overview", href: "/", icon: LayoutDashboard },
     { label: "Products & Stock", href: "/products", icon: Package },
-    { label: "Orders & Fulfillment", href: "/orders", icon: ShoppingCart },
-    { label: "Review Moderation", href: "/reviews", icon: MessageSquare },
-    { label: "Coupons & Discounts", href: "/coupons", icon: Tag },
+    { label: "Orders", href: "/orders", icon: ShoppingCart },
+    { label: "Reviews", href: "/reviews", icon: MessageSquare },
+    { label: "Promotions", href: "/coupons", icon: Tag },
   ];
 
   return (
-    <aside className="w-64 bg-void-900 border-r border-white/10 flex flex-col justify-between h-screen sticky top-0">
+    <aside className="w-60 bg-white border-r border-studio-border flex flex-col justify-between h-screen sticky top-0 flex-shrink-0">
       <div>
-        {/* Brand Header */}
-        <div className="h-16 flex items-center px-6 border-b border-white/10 space-x-3">
-          <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-500 to-accent-violet flex items-center justify-center text-white shadow-glow-sm">
-            <Zap className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-white font-display flex items-center gap-1.5">
-              TECHSTORE
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-accent-violet/20 text-accent-violet font-mono font-bold">
-                OPS
-              </span>
+        {/* Brand */}
+        <div className="h-16 flex items-center px-5 border-b border-studio-border">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-studio-signal" />
+            <div>
+              <div className="font-display text-sm font-bold tracking-[0.06em] text-studio-ink flex items-center gap-2">
+                <span>TECHSTORE</span>
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm bg-studio-subtle border border-studio-border text-studio-ink-secondary font-medium tracking-normal">
+                  OPS
+                </span>
+              </div>
             </div>
-            <div className="text-[10px] text-neutral-400">High Security Admin</div>
-          </div>
+          </Link>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="p-4 space-y-1.5">
+        {/* Navigation */}
+        <nav className="p-3 space-y-1">
+          <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-studio-ink-muted">
+            Workspace
+          </div>
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -57,10 +58,10 @@ export function AdminSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                   isActive
-                    ? "bg-primary-500 text-white shadow-glow-sm"
-                    : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    ? "bg-studio-ink text-studio-canvas"
+                    : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
                 }`}
               >
                 <Icon className="h-4 w-4 flex-shrink-0" />
@@ -69,35 +70,39 @@ export function AdminSidebar() {
             );
           })}
 
-          {/* Super Admin Audit Trail Link */}
           {hasRole(["SUPER_ADMIN"]) && (
-            <Link
-              href="/audit-log"
-              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                pathname.startsWith("/audit-log")
-                  ? "bg-primary-500 text-white shadow-glow-sm"
-                  : "text-neutral-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <ShieldAlert className="h-4 w-4 text-accent-cyan flex-shrink-0" />
-              <span>Immutable Audit Log</span>
-            </Link>
+            <>
+              <div className="pt-3 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-studio-ink-muted">
+                Security
+              </div>
+              <Link
+                href="/audit-log"
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                  pathname.startsWith("/audit-log")
+                    ? "bg-studio-ink text-studio-canvas"
+                    : "text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle"
+                }`}
+              >
+                <ShieldAlert className="h-4 w-4 flex-shrink-0" />
+                <span>Audit Log</span>
+              </Link>
+            </>
           )}
         </nav>
       </div>
 
-      {/* User Footer */}
+      {/* Operator Footer */}
       {user && (
-        <div className="p-4 border-t border-white/10 bg-void-850 space-y-3">
-          <div className="flex items-center space-x-3">
-            <div className="h-8 w-8 rounded-lg bg-primary-950/60 border border-primary-500/30 flex items-center justify-center text-xs font-bold text-primary-400">
+        <div className="p-3.5 border-t border-studio-border bg-studio-canvas/60 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-md bg-studio-ink text-studio-canvas flex items-center justify-center font-mono text-xs font-semibold flex-shrink-0">
               {user.name ? user.name.charAt(0).toUpperCase() : "A"}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-white truncate">
+              <div className="text-xs font-semibold text-studio-ink truncate">
                 {user.name || "Operator"}
               </div>
-              <div className="text-[10px] text-primary-400 font-mono font-bold truncate">
+              <div className="font-mono text-[10px] text-studio-ink-muted truncate">
                 {user.role}
               </div>
             </div>
@@ -105,10 +110,10 @@ export function AdminSidebar() {
 
           <button
             onClick={logout}
-            className="w-full flex items-center justify-center space-x-2 py-2 rounded-lg bg-void-800 text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 text-xs transition-colors border border-white/5"
+            className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md bg-white text-studio-ink-secondary hover:text-[#b93226] hover:border-[#f0c6c1] text-xs transition-colors border border-studio-border"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>Terminate Session</span>
+            <span>Sign Out</span>
           </button>
         </div>
       )}

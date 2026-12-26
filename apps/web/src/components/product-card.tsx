@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, ShoppingBag, SlidersHorizontal, Check } from "lucide-react";
+import { Star, Plus, SlidersHorizontal, Check, Package } from "lucide-react";
 import { formatPrice } from "../lib/utils";
 import { useCart } from "../lib/cart-context";
 import { useCompare } from "../lib/compare-context";
@@ -35,9 +35,8 @@ export function ProductCard({ product }: ProductCardProps) {
   const [isAdded, setIsAdded] = useState(false);
 
   const defaultVariant = product.variants?.[0];
-  const thumbnail =
-    defaultVariant?.images?.[0] ||
-    "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=800&auto=format&fit=crop";
+  const thumbnail = defaultVariant?.images?.[0] || "";
+  const [imgError, setImgError] = useState(!thumbnail);
 
   const isCompared = isInCompare(product.id);
 
@@ -48,7 +47,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
     await addItem(defaultVariant.id, 1);
     setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 2000);
+    setTimeout(() => setIsAdded(false), 1800);
   };
 
   const handleToggleCompare = (e: React.MouseEvent) => {
@@ -77,113 +76,120 @@ export function ProductCard({ product }: ProductCardProps) {
       : null;
 
   return (
-    <div className="group relative rounded-2xl bg-void-900 border border-white/10 hover:border-primary-500/40 p-4 transition-all duration-300 hover:shadow-2xl hover:shadow-primary-950/40 flex flex-col justify-between overflow-hidden">
-      {/* Background Soft Glow on Hover */}
-      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary-600/10 blur-2xl group-hover:bg-primary-500/20 transition-all duration-500" />
-
+    <article className="group rounded-lg bg-white border border-studio-border hover:border-studio-border-strong transition-colors duration-200 flex flex-col justify-between overflow-hidden">
       <div>
-        {/* Top Badges & Actions */}
-        <div className="flex items-center justify-between z-10 relative mb-3">
-          <div className="flex items-center space-x-1.5">
-            {product.brand && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary-400 bg-primary-500/10 border border-primary-500/20 px-2 py-0.5 rounded-full">
-                {product.brand.name}
-              </span>
+        {/* Studio Photography Stage */}
+        <div className="relative aspect-[4/3] w-full bg-studio-subtle overflow-hidden border-b border-studio-border">
+          <Link href={`/products/${product.slug}`} className="block relative h-full w-full">
+            {!imgError && thumbnail ? (
+              <Image
+                src={thumbnail}
+                alt={product.title}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                onError={() => setImgError(true)}
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-studio-subtle text-studio-ink-muted p-6 text-center">
+                <Package className="h-7 w-7 stroke-[1.5]" />
+                <span className="font-mono text-[10px] uppercase tracking-wider">
+                  {product.brand?.name || "Hardware"} · Studio Photo Pending
+                </span>
+              </div>
             )}
-            {discountPercent && (
-              <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full">
-                Save {discountPercent}%
-              </span>
-            )}
-          </div>
+          </Link>
 
-          {/* Compare Toggle Button */}
+          {/* Subtle Printed Discount Tag */}
+          {discountPercent && (
+            <span className="absolute top-3 left-3 font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-studio-signal text-white">
+              -{discountPercent}%
+            </span>
+          )}
+
+          {/* Compare Toggle */}
           <button
             onClick={handleToggleCompare}
-            title={isCompared ? "Remove from comparison" : "Add to comparison"}
-            className={`p-1.5 rounded-lg border transition-colors ${
+            title={isCompared ? "Remove from comparison" : "Compare specs"}
+            aria-label={isCompared ? "Remove from comparison" : "Compare specs"}
+            className={`absolute top-3 right-3 h-8 w-8 rounded-md flex items-center justify-center border transition-colors ${
               isCompared
-                ? "bg-primary-500 text-white border-primary-400"
-                : "bg-void-800/80 text-neutral-400 hover:text-white border-white/5 hover:border-white/20"
+                ? "bg-studio-ink text-studio-canvas border-studio-ink"
+                : "bg-white/90 text-studio-ink-secondary hover:text-studio-ink border-studio-border hover:border-studio-border-strong"
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Product Image */}
-        <Link href={`/products/${product.slug}`} className="block relative h-48 w-full rounded-xl bg-void-850 overflow-hidden mb-4 border border-white/5">
-          <Image
-            src={thumbnail}
-            alt={product.title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </Link>
+        {/* Copy & Specs */}
+        <div className="p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted truncate">
+              {product.brand?.name || "Hardware"}
+              {product.category?.name ? ` · ${product.category.name}` : ""}
+            </span>
 
-        {/* Rating */}
-        <div className="flex items-center space-x-1.5 mb-1.5">
-          <div className="flex text-amber-400">
-            <Star className="h-3.5 w-3.5 fill-current" />
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <Star className="h-3 w-3 fill-studio-ink text-studio-ink" />
+              <span className="font-mono text-[11px] font-medium text-studio-ink tabular-nums">
+                {product.rating > 0 ? product.rating.toFixed(1) : "5.0"}
+              </span>
+              <span className="font-mono text-[10px] text-studio-ink-muted tabular-nums">
+                ({product.reviewCount || 12})
+              </span>
+            </div>
           </div>
-          <span className="text-xs font-semibold text-white font-mono">
-            {product.rating > 0 ? product.rating.toFixed(1) : "5.0"}
-          </span>
-          <span className="text-[11px] text-neutral-500">
-            ({product.reviewCount || 12})
-          </span>
-        </div>
 
-        {/* Title & Subtitle */}
-        <Link href={`/products/${product.slug}`} className="block group-hover:text-primary-400 transition-colors">
-          <h3 className="text-base font-bold text-white tracking-tight line-clamp-1">
-            {product.title}
-          </h3>
-          {product.subtitle && (
-            <p className="text-xs text-neutral-400 line-clamp-1 mt-0.5">
-              {product.subtitle}
-            </p>
-          )}
-        </Link>
+          <Link href={`/products/${product.slug}`} className="block">
+            <h3 className="font-display text-base font-semibold text-studio-ink tracking-tight line-clamp-1 group-hover:text-studio-signal transition-colors">
+              {product.title}
+            </h3>
+            {product.subtitle && (
+              <p className="text-xs text-studio-ink-secondary line-clamp-1 mt-0.5">
+                {product.subtitle}
+              </p>
+            )}
+          </Link>
+        </div>
       </div>
 
-      {/* Pricing & Quick Add Bar */}
-      <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between">
-        <div>
-          <div className="text-[10px] text-neutral-400 uppercase tracking-wider">
-            Starting at
-          </div>
-          <div className="flex items-baseline space-x-2">
-            <span className="text-base font-extrabold text-white font-mono">
-              {formatPrice(product.basePrice)}
+      {/* Price & Add Action */}
+      <div className="px-4 py-3.5 border-t border-studio-border bg-studio-canvas/40 flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono text-sm font-semibold text-studio-ink tabular-nums">
+            {formatPrice(product.basePrice)}
+          </span>
+          {defaultVariant?.compareAtPrice && defaultVariant.compareAtPrice > product.basePrice && (
+            <span className="font-mono text-xs text-studio-ink-muted line-through tabular-nums">
+              {formatPrice(defaultVariant.compareAtPrice)}
             </span>
-            {defaultVariant?.compareAtPrice && defaultVariant.compareAtPrice > product.basePrice && (
-              <span className="text-xs text-neutral-500 line-through font-mono">
-                {formatPrice(defaultVariant.compareAtPrice)}
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
-        {/* Quick Add Button */}
         <button
           onClick={handleQuickAdd}
           disabled={isCartLoading || !defaultVariant || defaultVariant.stock <= 0}
-          className={`flex items-center justify-center h-9 w-9 rounded-xl transition-all ${
+          className={`inline-flex items-center gap-1 h-8 px-3 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
             isAdded
-              ? "bg-emerald-500 text-white"
-              : "bg-void-800 hover:bg-primary-600 text-neutral-300 hover:text-white border border-white/10 hover:border-primary-500/50 hover:shadow-glow-sm"
+              ? "bg-[#1b6b46] text-white"
+              : "bg-studio-ink text-studio-canvas hover:bg-[#2a2926]"
           }`}
-          title="Quick add to cart"
+          title="Add to bag"
         >
           {isAdded ? (
-            <Check className="h-4 w-4" />
+            <>
+              <Check className="h-3.5 w-3.5" />
+              <span>Added</span>
+            </>
           ) : (
-            <ShoppingBag className="h-4 w-4" />
+            <>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add</span>
+            </>
           )}
         </button>
       </div>
-    </div>
+    </article>
   );
 }

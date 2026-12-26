@@ -17,15 +17,15 @@ export function SortDropdown() {
   };
 
   return (
-    <div className="flex items-center space-x-2 text-xs">
-      <ArrowUpDown className="h-3.5 w-3.5 text-neutral-400" />
-      <span className="text-neutral-400">Sort by:</span>
+    <div className="flex items-center gap-2 text-xs">
+      <ArrowUpDown className="h-3.5 w-3.5 text-studio-ink-muted" />
+      <span className="text-studio-ink-muted">Sort:</span>
       <select
         value={currentSort}
         onChange={handleSortChange}
-        className="bg-void-900 border border-white/10 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-primary-500 cursor-pointer"
+        className="bg-white border border-studio-border-strong rounded-md px-2.5 py-1.5 text-studio-ink text-xs font-medium focus:outline-none focus:border-studio-ink cursor-pointer"
       >
-        <option value="newest">Newest Arrivals</option>
+        <option value="newest">Newest</option>
         <option value="popular">Most Popular</option>
         <option value="rating_desc">Highest Rated</option>
         <option value="price_asc">Price: Low to High</option>

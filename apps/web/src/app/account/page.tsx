@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Package,
   ShieldCheck,
-  Lock,
   LogOut,
   Truck,
   AlertCircle,
@@ -23,7 +22,6 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Auth form states
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -73,14 +71,13 @@ export default function AccountPage() {
 
       if (res.accessToken) {
         localStorage.setItem("techstore_access_token", res.accessToken);
-        // Merge guest cart if any
         const sessionId = getOrCreateSessionId();
         await api.cart.merge(sessionId).catch(() => null);
         await refreshCart();
         await checkAuth();
       }
     } catch (err: any) {
-      setAuthError(err.message || "Invalid credentials. Please try again.");
+      setAuthError(err.message || "Invalid email or password.");
     } finally {
       setIsSubmitting(false);
     }
@@ -106,7 +103,7 @@ export default function AccountPage() {
         await checkAuth();
       }
     } catch (err: any) {
-      setAuthError(err.message || "Registration failed. Try a different email.");
+      setAuthError(err.message || "Could not create account. Try another email.");
     } finally {
       setIsSubmitting(false);
     }
@@ -116,7 +113,7 @@ export default function AccountPage() {
     try {
       await api.auth.logout();
     } catch {
-      // Ignored: Token removed locally regardless of network outcome
+      // Ignored
     }
     localStorage.removeItem("techstore_access_token");
     setCurrentUser(null);
@@ -126,40 +123,39 @@ export default function AccountPage() {
   if (isLoading) {
     return (
       <div className="py-24 text-center space-y-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-400 mx-auto" />
-        <p className="text-sm text-neutral-400">Loading user session...</p>
+        <Loader2 className="h-6 w-6 animate-spin text-studio-ink mx-auto" />
+        <p className="text-xs text-studio-ink-muted">Loading account...</p>
       </div>
     );
   }
 
-  // Not Logged In: Render Login / Register Form
   if (!currentUser) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="h-12 w-12 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-accent-violet flex items-center justify-center text-white shadow-glow-sm">
-            <Lock className="h-6 w-6" />
+        <div className="space-y-1.5">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+            Customer Account
           </div>
-          <h1 className="text-2xl font-extrabold text-white font-display">
-            {authMode === "login" ? "Account Sign In" : "Create Customer Account"}
+          <h1 className="font-display text-3xl font-bold text-studio-ink tracking-tight">
+            {authMode === "login" ? "Sign in" : "Create account"}
           </h1>
-          <p className="text-xs text-neutral-400">
-            Access past hardware purchases, monitor shipping, and manage addresses.
+          <p className="text-sm text-studio-ink-secondary">
+            View order history, track active shipments, and manage warranty records.
           </p>
         </div>
 
-        {/* Tab Toggle */}
-        <div className="flex rounded-xl bg-void-900 border border-white/10 p-1">
+        {/* Mode Toggle */}
+        <div className="grid grid-cols-2 rounded-md bg-studio-subtle border border-studio-border p-1">
           <button
             onClick={() => {
               setAuthMode("login");
               setRequires2FA(false);
               setAuthError("");
             }}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`py-1.5 rounded text-xs font-medium transition-colors ${
               authMode === "login"
-                ? "bg-primary-500 text-white shadow-glow-sm"
-                : "text-neutral-400 hover:text-white"
+                ? "bg-white text-studio-ink shadow-studio-xs"
+                : "text-studio-ink-secondary hover:text-studio-ink"
             }`}
           >
             Sign In
@@ -170,10 +166,10 @@ export default function AccountPage() {
               setRequires2FA(false);
               setAuthError("");
             }}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`py-1.5 rounded text-xs font-medium transition-colors ${
               authMode === "register"
-                ? "bg-primary-500 text-white shadow-glow-sm"
-                : "text-neutral-400 hover:text-white"
+                ? "bg-white text-studio-ink shadow-studio-xs"
+                : "text-studio-ink-secondary hover:text-studio-ink"
             }`}
           >
             Create Account
@@ -181,59 +177,59 @@ export default function AccountPage() {
         </div>
 
         {authError && (
-          <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/20 text-rose-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="h-4 w-4 text-rose-400 flex-shrink-0" />
+          <div className="p-3 rounded-md bg-[#fceeeb] border border-[#f0c6c1] text-[#b93226] text-xs flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{authError}</span>
           </div>
         )}
 
         <form
           onSubmit={authMode === "login" ? handleLogin : handleRegister}
-          className="rounded-3xl bg-void-900 border border-white/10 p-6 space-y-4 shadow-xl"
+          className="rounded-lg bg-white border border-studio-border p-6 space-y-4"
         >
           {authMode === "register" && (
             <div className="space-y-1">
-              <label className="text-xs text-neutral-400">Full Name</label>
+              <label className="text-xs font-medium text-studio-ink-secondary">Full Name</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Jane Doe"
-                className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+                className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
               />
             </div>
           )}
 
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Email Address</label>
+            <label className="text-xs font-medium text-studio-ink-secondary">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="customer@example.com"
-              className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Password</label>
+            <label className="text-xs font-medium text-studio-ink-secondary">Password</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
             />
           </div>
 
           {requires2FA && (
-            <div className="space-y-1 p-3 rounded-xl bg-primary-950/40 border border-primary-500/30 animate-fade-in">
-              <label className="text-xs text-primary-300 font-bold flex items-center gap-1.5">
+            <div className="space-y-1.5 p-3.5 rounded-md bg-studio-canvas border border-studio-border-strong animate-fade-in">
+              <label className="text-xs text-studio-ink font-semibold flex items-center gap-1.5">
                 <Key className="h-3.5 w-3.5" />
-                Two-Factor TOTP Authenticator Code
+                Authenticator Code (2FA)
               </label>
               <input
                 type="text"
@@ -242,56 +238,51 @@ export default function AccountPage() {
                 value={twoFactorCode}
                 onChange={(e) => setTwoFactorCode(e.target.value)}
                 placeholder="123456"
-                className="w-full bg-void-850 border border-primary-500/40 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 font-mono tracking-widest text-center focus:outline-none focus:border-primary-400"
+                className="w-full bg-white border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted font-mono tracking-widest text-center focus:outline-none focus:border-studio-ink"
               />
             </div>
           )}
 
           <Button
             type="submit"
-            variant="glow"
+            variant="default"
             size="lg"
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center space-x-2"
+            className="w-full"
           >
             {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                <span>Processing...</span>
-              </>
+              <span className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Please wait...</span>
+              </span>
             ) : (
-              <span>{authMode === "login" ? "Sign In" : "Register"}</span>
+              <span>{authMode === "login" ? "Sign In" : "Create Account"}</span>
             )}
           </Button>
-
-          <div className="text-center text-[11px] text-neutral-500">
-            Protected by Argon2id cryptographic hashing and AES-256-GCM encryption.
-          </div>
         </form>
       </div>
     );
   }
 
-  // Logged In: User Profile & Order History
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Profile Header */}
-      <div className="rounded-3xl bg-void-900 border border-white/10 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div className="flex items-center space-x-4">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-violet flex items-center justify-center text-2xl font-bold text-white shadow-glow-sm">
+      <div className="rounded-lg bg-white border border-studio-border p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-14 rounded-md bg-studio-ink text-studio-canvas flex items-center justify-center font-display text-xl font-bold">
             {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
           </div>
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-white font-display">
+          <div className="space-y-0.5">
+            <h1 className="font-display text-2xl font-bold text-studio-ink">
               {currentUser.name || "Customer Account"}
             </h1>
-            <p className="text-xs text-neutral-400 font-mono">{currentUser.email}</p>
-            <div className="flex items-center space-x-2 pt-1">
-              <span className="px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-300 text-[10px] font-mono font-bold">
+            <p className="font-mono text-xs text-studio-ink-muted">{currentUser.email}</p>
+            <div className="flex items-center gap-2 pt-1">
+              <span className="px-2 py-0.5 rounded-sm bg-studio-subtle border border-studio-border text-studio-ink text-[10px] font-mono font-medium">
                 {currentUser.role}
               </span>
               {currentUser.twoFactorEnabled && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] flex items-center gap-1 font-semibold">
+                <span className="px-2 py-0.5 rounded-sm bg-[#ebf5ef] border border-[#c3e3d1] text-[#1b6b46] text-[10px] inline-flex items-center gap-1 font-medium">
                   <ShieldCheck className="h-3 w-3" />
                   2FA Active
                 </span>
@@ -301,40 +292,43 @@ export default function AccountPage() {
         </div>
 
         <Button
-          variant="glass"
+          variant="outline"
           size="sm"
           onClick={handleLogout}
-          className="flex items-center space-x-1.5 text-neutral-400 hover:text-rose-400"
+          className="flex items-center gap-1.5 text-studio-ink-secondary hover:text-[#b93226]"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-3.5 w-3.5" />
           <span>Sign Out</span>
         </Button>
       </div>
 
-      {/* Orders List Section */}
+      {/* Order History */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white font-display">
+        <div className="flex items-center justify-between border-b border-studio-border pb-3">
+          <h2 className="font-display text-xl font-bold text-studio-ink">
             Order History ({orders.length})
           </h2>
           <Link
             href="/orders/track"
-            className="text-xs text-primary-400 hover:text-primary-300 font-semibold flex items-center"
+            className="text-xs font-medium text-studio-ink hover:text-studio-signal inline-flex items-center gap-1.5 transition-colors"
           >
-            Track by Reference # <Truck className="ml-1 h-3.5 w-3.5" />
+            <span>Track by Reference #</span>
+            <Truck className="h-3.5 w-3.5" />
           </Link>
         </div>
 
         {orders.length === 0 ? (
-          <div className="py-16 text-center rounded-3xl bg-void-900 border border-white/5 space-y-3">
-            <Package className="h-10 w-10 mx-auto text-neutral-600" />
-            <div className="text-base font-bold text-white">No orders placed yet</div>
-            <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-              You haven&apos;t placed any orders with this account yet.
+          <div className="py-16 text-center rounded-lg bg-white border border-studio-border space-y-3">
+            <Package className="h-8 w-8 mx-auto text-studio-ink-muted" />
+            <div className="font-display text-base font-semibold text-studio-ink">
+              No orders yet
+            </div>
+            <p className="text-xs text-studio-ink-secondary max-w-sm mx-auto">
+              When you place an order, receipts and live tracking details will appear here.
             </p>
             <Link href="/products">
-              <Button variant="glow" size="sm">
-                Shop Hardware
+              <Button variant="default" size="sm">
+                Browse Catalog
               </Button>
             </Link>
           </div>
@@ -343,61 +337,61 @@ export default function AccountPage() {
             {orders.map((ord) => (
               <div
                 key={ord.id}
-                className="rounded-2xl bg-void-900 border border-white/10 p-6 space-y-4"
+                className="rounded-lg bg-white border border-studio-border p-5 space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/5 gap-2">
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm font-bold text-white font-mono">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-studio-border gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-sm font-semibold text-studio-ink">
                       {ord.orderNumber}
                     </span>
-                    <span className="text-xs text-neutral-500">
-                      • {formatDate(ord.createdAt)}
+                    <span className="text-xs text-studio-ink-muted">
+                      · {formatDate(ord.createdAt)}
                     </span>
                   </div>
 
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center gap-3">
                     <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase ${
+                      className={`font-mono text-[10px] px-2 py-0.5 rounded-sm font-semibold uppercase border ${
                         ord.status === "DELIVERED"
-                          ? "bg-emerald-500/20 text-emerald-400"
+                          ? "bg-[#ebf5ef] text-[#1b6b46] border-[#c3e3d1]"
                           : ord.status === "PAID" || ord.status === "SHIPPED"
-                          ? "bg-primary-500/20 text-primary-400"
-                          : "bg-amber-500/20 text-amber-400"
+                          ? "bg-[#edf3fa] text-[#26538d] border-[#c8d9ee]"
+                          : "bg-[#fbf3e7] text-[#9a5b13] border-[#edd4b0]"
                       }`}
                     >
                       {ord.status}
                     </span>
-                    <span className="text-sm font-extrabold text-white font-mono">
+                    <span className="font-mono text-sm font-semibold text-studio-ink tabular-nums">
                       {formatPrice(ord.total)}
                     </span>
                   </div>
                 </div>
 
-                {/* Items in order */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(ord.items || []).map((item: any) => (
                     <div
                       key={item.id}
-                      className="flex items-center space-x-3 p-2.5 rounded-xl bg-void-850 border border-white/5"
+                      className="flex items-center gap-3 p-3 rounded-md bg-studio-canvas border border-studio-border"
                     >
                       <div className="text-xs">
-                        <div className="font-semibold text-white truncate max-w-[200px]">
+                        <div className="font-semibold text-studio-ink truncate max-w-[220px]">
                           {item.productTitle}
                         </div>
-                        <div className="text-[10px] text-neutral-400">
-                          {item.variantName} (Qty: {item.quantity})
+                        <div className="text-[11px] text-studio-ink-muted">
+                          {item.variantName} · Qty {item.quantity}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex justify-end pt-2">
+                <div className="flex justify-end">
                   <Link
                     href={`/orders/track?orderNumber=${encodeURIComponent(ord.orderNumber)}`}
-                    className="text-xs text-primary-400 hover:text-primary-300 font-semibold flex items-center"
+                    className="text-xs font-medium text-studio-ink hover:text-studio-signal inline-flex items-center gap-1.5 transition-colors"
                   >
-                    Track Dispatch Progress <Truck className="ml-1.5 h-3.5 w-3.5" />
+                    <span>Track Shipment</span>
+                    <Truck className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

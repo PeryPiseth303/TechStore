@@ -23,7 +23,7 @@ interface RevenueChartProps {
 export function RevenueChart({ data }: RevenueChartProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="h-72 flex items-center justify-center text-xs text-neutral-500">
+      <div className="h-72 flex items-center justify-center text-xs text-studio-ink-muted">
         No sales data available for this timeframe.
       </div>
     );
@@ -34,34 +34,34 @@ export function RevenueChart({ data }: RevenueChartProps) {
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={data}
-          margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+          margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
         >
           <defs>
             <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
-              <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#141413" stopOpacity={0.14} />
+              <stop offset="95%" stopColor="#141413" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="orderGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#d94e28" stopOpacity={0.16} />
+              <stop offset="95%" stopColor="#d94e28" stopOpacity={0.0} />
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+          <CartesianGrid strokeDasharray="2 4" stroke="#e6e2d9" vertical={false} />
 
           <XAxis
             dataKey="date"
-            stroke="#737373"
+            stroke="#87847b"
             fontSize={11}
             tickLine={false}
-            axisLine={{ stroke: "#ffffff10" }}
+            axisLine={{ stroke: "#dfdcd3" }}
           />
 
           <YAxis
-            stroke="#737373"
+            stroke="#87847b"
             fontSize={11}
             tickLine={false}
-            axisLine={{ stroke: "#ffffff10" }}
+            axisLine={{ stroke: "#dfdcd3" }}
             tickFormatter={(value) => `$${value}`}
           />
 
@@ -71,13 +71,13 @@ export function RevenueChart({ data }: RevenueChartProps) {
                 const rev = payload[0].value as number;
                 const ord = payload[1]?.value as number;
                 return (
-                  <div className="rounded-xl bg-void-900 border border-white/10 p-3 shadow-xl text-xs space-y-1">
-                    <div className="font-bold text-white mb-1">{label}</div>
-                    <div className="text-primary-400 font-mono font-bold">
+                  <div className="rounded-md bg-white border border-studio-border-strong p-3 shadow-studio-md text-xs space-y-1">
+                    <div className="font-semibold text-studio-ink">{label}</div>
+                    <div className="text-studio-ink font-mono font-semibold tabular-nums">
                       Revenue: {formatPrice(rev * 100)}
                     </div>
                     {ord !== undefined && (
-                      <div className="text-accent-cyan font-mono">
+                      <div className="text-studio-signal font-mono tabular-nums">
                         Orders: {ord}
                       </div>
                     )}
@@ -91,7 +91,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
           <Area
             type="monotone"
             dataKey="revenue"
-            stroke="#6366f1"
+            stroke="#141413"
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#revenueGradient)"
@@ -99,8 +99,8 @@ export function RevenueChart({ data }: RevenueChartProps) {
           <Area
             type="monotone"
             dataKey="orders"
-            stroke="#06b6d4"
-            strokeWidth={2}
+            stroke="#d94e28"
+            strokeWidth={1.75}
             fillOpacity={1}
             fill="url(#orderGradient)"
           />

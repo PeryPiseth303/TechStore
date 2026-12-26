@@ -2,11 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  ChevronRight,
-  Star,
-  Sparkles,
-} from "lucide-react";
+import { ChevronRight, Star } from "lucide-react";
 import { ProductGallery } from "../../../components/product-gallery";
 import { SpecsTable } from "../../../components/specs-table";
 import { ReviewsList } from "../../../components/reviews-list";
@@ -27,14 +23,14 @@ export async function generateMetadata({
 }: ProductPageProps): Promise<Metadata> {
   try {
     const product = await api.products.bySlug(params.slug);
-    if (!product) return { title: "Product Not Found — TechStore" };
+    if (!product) return { title: "Product Not Found — TECHSTORE" };
 
     return {
-      title: `${product.title} — TechStore`,
+      title: `${product.title} — TECHSTORE`,
       description:
         product.subtitle ||
         product.description?.substring(0, 160) ||
-        "Next-generation precision technology.",
+        "Curated hardware and personal electronics.",
       openGraph: {
         title: product.title,
         description: product.subtitle || product.description?.substring(0, 160),
@@ -44,7 +40,7 @@ export async function generateMetadata({
       },
     };
   } catch {
-    return { title: "Flagship Device — TechStore" };
+    return { title: "Product — TECHSTORE" };
   }
 }
 
@@ -67,7 +63,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ),
   ) as string[];
 
-  // Structured Data (JSON-LD) for Google Rich Snippets
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -92,20 +87,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
-      {/* Inject Structured Data for SEO */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav className="flex items-center space-x-2 text-xs text-neutral-400">
-        <Link href="/" className="hover:text-white transition-colors">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-xs text-studio-ink-muted">
+        <Link href="/" className="hover:text-studio-ink transition-colors">
           Home
         </Link>
         <ChevronRight className="h-3 w-3" />
-        <Link href="/products" className="hover:text-white transition-colors">
+        <Link href="/products" className="hover:text-studio-ink transition-colors">
           Catalog
         </Link>
         {product.category && (
@@ -113,21 +107,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <ChevronRight className="h-3 w-3" />
             <Link
               href={`/products?categorySlug=${product.category.slug}`}
-              className="hover:text-white transition-colors"
+              className="hover:text-studio-ink transition-colors"
             >
               {product.category.name}
             </Link>
           </>
         )}
         <ChevronRight className="h-3 w-3" />
-        <span className="text-white font-medium truncate max-w-[200px] sm:max-w-none">
+        <span className="text-studio-ink font-medium truncate max-w-[220px] sm:max-w-none">
           {product.title}
         </span>
       </nav>
 
       {/* Main Two-Column Showcase */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left Column: Gallery */}
         <div className="lg:col-span-7">
           <ProductGallery
             images={allImages}
@@ -136,98 +129,93 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           />
         </div>
 
-        {/* Right Column: Details & Interactive Buy Box */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Header Info */}
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
               {product.brand && (
                 <Link
                   href={`/products?brandSlug=${product.brand.slug}`}
-                  className="text-xs font-bold uppercase tracking-wider text-primary-400 bg-primary-500/10 border border-primary-500/20 px-2.5 py-0.5 rounded-full hover:bg-primary-500/20 transition-colors"
+                  className="font-mono text-[11px] font-semibold uppercase tracking-wider text-studio-ink-secondary hover:text-studio-ink transition-colors"
                 >
                   {product.brand.name}
                 </Link>
               )}
               {product.isFeatured && (
-                <span className="inline-flex items-center text-xs font-bold text-accent-violet bg-accent-violet/10 border border-accent-violet/20 px-2.5 py-0.5 rounded-full">
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  Flagship Selection
+                <span className="font-mono text-[10px] uppercase tracking-wider text-studio-signal bg-[#fdf2ee] border border-[#f0c6c1] px-2 py-0.5 rounded-sm">
+                  Editor Pick
                 </span>
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-studio-ink tracking-tight leading-tight">
               {product.title}
             </h1>
 
             {product.subtitle && (
-              <p className="text-sm text-neutral-400 font-medium">
+              <p className="text-sm text-studio-ink-secondary leading-relaxed">
                 {product.subtitle}
               </p>
             )}
 
-            {/* Rating Summary */}
-            <div className="flex items-center space-x-2 pt-1">
-              <div className="flex text-amber-400">
+            <div className="flex items-center gap-2 pt-1">
+              <div className="flex text-studio-ink">
                 {[1, 2, 3, 4, 5].map((s) => (
                   <Star
                     key={s}
-                    className={`h-4 w-4 ${
+                    className={`h-3.5 w-3.5 ${
                       s <= Math.round(product.rating || 5)
-                        ? "fill-current"
-                        : "text-neutral-700"
+                        ? "fill-studio-ink text-studio-ink"
+                        : "text-studio-border-strong"
                     }`}
                   />
                 ))}
               </div>
-              <span className="text-xs font-bold text-white font-mono">
+              <span className="font-mono text-xs font-semibold text-studio-ink tabular-nums">
                 {product.rating > 0 ? product.rating.toFixed(1) : "5.0"}
               </span>
-              <span className="text-xs text-neutral-500">
+              <span className="text-xs text-studio-ink-muted">
                 ({product.reviewCount || 0} reviews)
               </span>
             </div>
           </div>
 
-          {/* Interactive Buy Box */}
           <ProductBuyBox product={product} />
 
-          {/* Description Snippet */}
-          <div className="rounded-2xl bg-void-900 border border-white/5 p-6 space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+          {/* Description */}
+          <div className="rounded-lg bg-white border border-studio-border p-5 space-y-2">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-studio-ink-muted">
               Overview
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-studio-ink-secondary leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Grouped Specifications Section */}
-      <section className="space-y-6 pt-12 border-t border-white/10">
+      {/* Specifications */}
+      <section className="space-y-5 pt-12 border-t border-studio-border">
         <div>
-          <h2 className="text-2xl font-bold text-white font-display">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+            Datasheet
+          </span>
+          <h2 className="font-display text-2xl font-bold text-studio-ink tracking-tight mt-0.5">
             Technical Specifications
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Engineered hardware tolerances and performance capabilities.
-          </p>
         </div>
 
         <SpecsTable groupedSpecs={product.groupedSpecs || {}} />
       </section>
 
-      {/* Customer Reviews Section */}
-      <section className="space-y-6 pt-12 border-t border-white/10">
+      {/* Customer Reviews */}
+      <section className="space-y-5 pt-12 border-t border-studio-border">
         <div>
-          <h2 className="text-2xl font-bold text-white font-display">
-            Customer Reviews & Ratings
+          <span className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+            Feedback
+          </span>
+          <h2 className="font-display text-2xl font-bold text-studio-ink tracking-tight mt-0.5">
+            Customer Reviews
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Feedback verified against cryptographically stamped order records.
-          </p>
         </div>
 
         <ReviewsList
@@ -238,19 +226,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         />
       </section>
 
-      {/* Related Products Grid */}
+      {/* Related Products */}
       {product.relatedProducts && product.relatedProducts.length > 0 && (
-        <section className="space-y-6 pt-12 border-t border-white/10">
+        <section className="space-y-5 pt-12 border-t border-studio-border">
           <div>
-            <h2 className="text-2xl font-bold text-white font-display">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+              More in Category
+            </span>
+            <h2 className="font-display text-2xl font-bold text-studio-ink tracking-tight mt-0.5">
               You Might Also Consider
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-              Complementary hardware in the same ecosystem.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {product.relatedProducts.map((rel: any) => (
               <ProductCard key={rel.id} product={rel} />
             ))}

@@ -6,7 +6,7 @@ module.exports = {
       center: true,
       padding: "2rem",
       screens: {
-        "2xl": "1400px",
+        "2xl": "1360px",
       },
     },
     extend: {
@@ -19,17 +19,17 @@ module.exports = {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          50: "#eef2ff",
-          100: "#e0e7ff",
-          200: "#c7d2fe",
-          300: "#a5b4fc",
-          400: "#818cf8",
-          500: "#6366f1",
-          600: "#4f46e5",
-          700: "#4338ca",
-          800: "#3730a3",
-          900: "#312e81",
-          950: "#1e1b4b",
+          50: "#faf9f7",
+          100: "#f1efe9",
+          200: "#e3dfd5",
+          300: "#cdc7b9",
+          400: "#9c9689",
+          500: "#d94e28",
+          600: "#bf3f1c",
+          700: "#9c3215",
+          800: "#2b2a27",
+          900: "#1a1917",
+          950: "#111110",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -46,10 +46,10 @@ module.exports = {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
-          electric: "#3b82f6",
-          violet: "#8b5cf6",
-          cyan: "#06b6d4",
-          emerald: "#10b981",
+          signal: "#d94e28",
+          forest: "#1b6b46",
+          cobalt: "#26538d",
+          ochre: "#9a5b13",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -59,14 +59,19 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Deep obsidian / void palette for dark-first aesthetic
-        void: {
-          950: "#05060a",
-          900: "#090a0f",
-          850: "#0d1017",
-          800: "#131722",
-          700: "#1b2130",
-          600: "#272f44",
+        // Studio Light tactile industrial palette
+        studio: {
+          canvas: "#f6f5f1",
+          surface: "#ffffff",
+          subtle: "#efece6",
+          muted: "#e6e2d9",
+          border: "#dfdcd3",
+          "border-strong": "#c8c4b8",
+          ink: "#141413",
+          "ink-secondary": "#57554f",
+          "ink-muted": "#87847b",
+          signal: "#d94e28",
+          "signal-hover": "#bf3f1c",
         },
       },
       borderRadius: {
@@ -75,23 +80,15 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "Geist", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Geist", "Inter", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        "glow-sm": "0 0 15px -3px rgba(99, 102, 241, 0.25)",
-        "glow-md": "0 0 25px -4px rgba(99, 102, 241, 0.35)",
-        "glow-lg": "0 0 45px -5px rgba(99, 102, 241, 0.45)",
-        "glow-cyan": "0 0 30px -4px rgba(6, 182, 212, 0.35)",
-        "glow-card": "0 8px 32px 0 rgba(0, 0, 0, 0.45)",
-        "glass-inset": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.1)",
-      },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-glow": "radial-gradient(ellipse at top, rgba(99, 102, 241, 0.15) 0%, transparent 70%)",
-        "gradient-subtle-dark": "linear-gradient(to bottom, #0d1017, #090a0f)",
-        "gradient-glass": "linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%)",
+        "studio-xs": "0 1px 2px rgba(20, 20, 19, 0.04)",
+        "studio-sm": "0 2px 6px rgba(20, 20, 19, 0.05), 0 1px 2px rgba(20, 20, 19, 0.04)",
+        "studio-md": "0 8px 24px -4px rgba(20, 20, 19, 0.08), 0 2px 6px -2px rgba(20, 20, 19, 0.04)",
+        "studio-lg": "0 20px 40px -12px rgba(20, 20, 19, 0.14), 0 4px 12px -2px rgba(20, 20, 19, 0.05)",
       },
       keyframes: {
         "accordion-down": {
@@ -107,27 +104,26 @@ module.exports = {
             transform: "translateX(100%)",
           },
         },
-        "pulse-glow": {
-          "0%, 100%": {
-            opacity: "0.4",
-            transform: "scale(1)",
-          },
-          "50%": {
-            opacity: "0.8",
-            transform: "scale(1.02)",
-          },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(4px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "slide-left": {
+          from: { opacity: "0", transform: "translateX(16px)" },
+          to: { opacity: "1", transform: "translateX(0)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         shimmer: "shimmer 2s infinite",
-        "pulse-glow": "pulse-glow 4s ease-in-out infinite",
-        float: "float 5s ease-in-out infinite",
+        "fade-in": "fade-in 0.22s ease-out",
+        "slide-up": "slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+        "slide-left": "slide-left 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

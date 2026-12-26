@@ -47,17 +47,13 @@ export default function AdminOrdersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Selected Order for slide-over / details modal
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
-
-  // Status update form state
   const [newStatus, setNewStatus] = useState<string>("");
   const [trackingNumber, setTrackingNumber] = useState<string>("");
   const [carrier, setCarrier] = useState<string>("");
   const [internalNotes, setInternalNotes] = useState<string>("");
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
-  // Refund state
   const [refundAmount, setRefundAmount] = useState<string>("");
   const [refundReason, setRefundReason] = useState<string>("");
   const [isRefunding, setIsRefunding] = useState(false);
@@ -69,16 +65,9 @@ export default function AdminOrdersPage() {
     async (page = 1) => {
       setIsLoading(true);
       try {
-        const params: Record<string, any> = {
-          page,
-          limit: 15,
-        };
-        if (statusFilter !== "ALL") {
-          params.status = statusFilter;
-        }
-        if (searchTerm.trim()) {
-          params.search = searchTerm.trim();
-        }
+        const params: Record<string, any> = { page, limit: 15 };
+        if (statusFilter !== "ALL") params.status = statusFilter;
+        if (searchTerm.trim()) params.search = searchTerm.trim();
 
         const data = await adminApi.orders.list(params);
         setOrders(data.orders || []);
@@ -127,9 +116,8 @@ export default function AdminOrdersPage() {
         internalNotes: internalNotes.trim() || undefined,
       });
 
-      setStatusSuccess("Order fulfillment details updated successfully.");
+      setStatusSuccess("Fulfillment details updated.");
       setSelectedOrder(updated);
-      // Refresh list in background
       fetchOrders(pagination.page);
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to update order status.");
@@ -144,7 +132,7 @@ export default function AdminOrdersPage() {
 
     if (
       !confirm(
-        `Are you sure you want to refund $${refundAmount} for order ${selectedOrder.orderNumber}? This will execute immediately via Stripe.`,
+        `Issue a refund of $${refundAmount} for order ${selectedOrder.orderNumber}? This executes immediately via Stripe.`,
       )
     ) {
       return;
@@ -163,9 +151,8 @@ export default function AdminOrdersPage() {
       });
 
       setRefundSuccess(
-        `Refund of ${formatPrice(res.refundedAmount || selectedOrder.total)} processed successfully!`,
+        `Refund of ${formatPrice(res.refundedAmount || selectedOrder.total)} processed.`,
       );
-      // Refresh selected order and table
       const refreshed = await adminApi.orders.byId(selectedOrder.id);
       setSelectedOrder(refreshed);
       fetchOrders(pagination.page);
@@ -179,72 +166,71 @@ export default function AdminOrdersPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "PAID":
-        return "bg-blue-500/20 text-blue-400 border border-blue-500/30";
-      case "PACKED":
-        return "bg-purple-500/20 text-purple-400 border border-purple-500/30";
       case "SHIPPED":
-        return "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30";
+        return "bg-[#edf3fa] text-[#26538d] border border-[#c8d9ee]";
+      case "PACKED":
+        return "bg-studio-subtle text-studio-ink border border-studio-border-strong";
       case "DELIVERED":
-        return "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+        return "bg-[#ebf5ef] text-[#1b6b46] border border-[#c3e3d1]";
       case "REFUNDED":
-        return "bg-amber-500/20 text-amber-400 border border-amber-500/30";
-      case "CANCELLED":
-        return "bg-rose-500/20 text-rose-400 border border-rose-500/30";
       case "PENDING":
+        return "bg-[#fbf3e7] text-[#9a5b13] border border-[#edd4b0]";
+      case "CANCELLED":
+        return "bg-[#fceeeb] text-[#b93226] border border-[#f0c6c1]";
       default:
-        return "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30";
+        return "bg-studio-subtle text-studio-ink-secondary border border-studio-border";
     }
   };
 
   const getPaymentStatusBadge = (status: string) => {
     switch (status) {
       case "PAID":
-        return "bg-emerald-500/10 text-emerald-400";
+        return "bg-[#ebf5ef] text-[#1b6b46]";
       case "REFUNDED":
       case "PARTIALLY_REFUNDED":
-        return "bg-amber-500/10 text-amber-400";
+        return "bg-[#fbf3e7] text-[#9a5b13]";
       case "FAILED":
-        return "bg-rose-500/10 text-rose-400";
-      case "UNPAID":
+        return "bg-[#fceeeb] text-[#b93226]";
       default:
-        return "bg-neutral-500/10 text-neutral-400";
+        return "bg-studio-subtle text-studio-ink-muted";
     }
   };
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+    <div className="space-y-6 animate-fade-in pb-12 max-w-7xl">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-studio-border">
         <div>
-          <h2 className="text-2xl font-extrabold text-white tracking-tight font-display">
-            Order Fulfillment & Transactions
+          <div className="font-mono text-[10px] uppercase tracking-wider text-studio-ink-muted">
+            Fulfillment
+          </div>
+          <h2 className="font-display text-2xl font-bold text-studio-ink tracking-tight mt-0.5">
+            Orders &amp; Transactions
           </h2>
-          <p className="text-xs text-neutral-400 mt-1">
-            Track order lifecycle, assign carrier tracking codes, update fulfillment, and issue Stripe refunds.
+          <p className="text-xs text-studio-ink-secondary mt-1">
+            Update fulfillment states, attach courier tracking numbers, and manage Stripe refunds.
           </p>
         </div>
 
         <button
           onClick={() => fetchOrders(pagination.page)}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-void-850 hover:bg-void-800 text-neutral-300 text-xs border border-white/10 transition-colors w-fit"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-studio-subtle text-studio-ink text-xs border border-studio-border transition-colors w-fit"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Refresh</span>
         </button>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        {/* Status filter pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+      {/* Filters */}
+      <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {ORDER_STATUSES.map((status) => (
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`px-3 py-1.5 rounded-md font-mono text-[11px] font-medium whitespace-nowrap transition-colors border ${
                 statusFilter === status
-                  ? "bg-primary-500 text-white shadow-lg shadow-primary-500/20"
-                  : "bg-void-900 border border-white/10 text-neutral-400 hover:text-white hover:bg-void-850"
+                  ? "bg-studio-ink text-studio-canvas border-studio-ink"
+                  : "bg-white border-studio-border text-studio-ink-secondary hover:text-studio-ink hover:border-studio-border-strong"
               }`}
             >
               {status}
@@ -252,49 +238,48 @@ export default function AdminOrdersPage() {
           ))}
         </div>
 
-        {/* Search input */}
-        <div className="relative min-w-[280px]">
-          <Search className="h-4 w-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative min-w-[260px]">
+          <Search className="h-4 w-4 text-studio-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by order #, email, customer..."
-            className="w-full bg-void-900 border border-white/10 rounded-xl pl-9 pr-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+            placeholder="Search order #, email, customer..."
+            className="w-full bg-white border border-studio-border-strong rounded-md pl-9 pr-3 py-2 text-xs text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
           />
         </div>
       </div>
 
       {/* Orders Table */}
-      <div className="rounded-3xl bg-void-900 border border-white/10 overflow-hidden shadow-2xl">
+      <div className="rounded-lg bg-white border border-studio-border overflow-hidden">
         {isLoading ? (
-          <div className="py-24 text-center space-y-3">
-            <Loader2 className="h-8 w-8 animate-spin text-primary-400 mx-auto" />
-            <p className="text-xs text-neutral-400">Loading customer orders...</p>
+          <div className="py-20 text-center space-y-3">
+            <Loader2 className="h-6 w-6 animate-spin text-studio-ink mx-auto" />
+            <p className="text-xs text-studio-ink-muted">Loading orders...</p>
           </div>
         ) : orders.length === 0 ? (
           <div className="py-20 text-center space-y-3">
-            <ShoppingBag className="h-10 w-10 mx-auto text-neutral-600" />
-            <div className="text-sm font-bold text-white">No orders found</div>
-            <p className="text-xs text-neutral-400">
-              There are no orders matching your current filter criteria.
+            <ShoppingBag className="h-8 w-8 mx-auto text-studio-ink-muted" />
+            <div className="text-sm font-semibold text-studio-ink">No orders found</div>
+            <p className="text-xs text-studio-ink-secondary">
+              No orders match the current filter.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 bg-void-850/60 text-neutral-400">
-                  <th className="p-4 font-semibold">Order</th>
-                  <th className="p-4 font-semibold">Customer</th>
-                  <th className="p-4 font-semibold">Line Items</th>
-                  <th className="p-4 font-semibold">Total Amount</th>
-                  <th className="p-4 font-semibold">Order Status</th>
-                  <th className="p-4 font-semibold">Payment</th>
-                  <th className="p-4 font-semibold text-right">Actions</th>
+                <tr className="border-b border-studio-border bg-studio-canvas text-studio-ink-muted font-mono text-[11px] uppercase">
+                  <th className="p-4 font-medium">Order</th>
+                  <th className="p-4 font-medium">Customer</th>
+                  <th className="p-4 font-medium">Items</th>
+                  <th className="p-4 font-medium">Total</th>
+                  <th className="p-4 font-medium">Fulfillment</th>
+                  <th className="p-4 font-medium">Payment</th>
+                  <th className="p-4 font-medium text-right">Manage</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-studio-border">
                 {orders.map((o) => {
                   const customerEmail = o.user?.email || o.guestEmail || "Guest";
                   const customerName =
@@ -305,12 +290,12 @@ export default function AdminOrdersPage() {
                     o.items?.reduce((sum: number, it: any) => sum + it.quantity, 0) || 0;
 
                   return (
-                    <tr key={o.id} className="hover:bg-white/2 transition-colors">
+                    <tr key={o.id} className="hover:bg-studio-canvas/50 transition-colors">
                       <td className="p-4">
-                        <div className="font-mono font-bold text-white">
+                        <div className="font-mono font-semibold text-studio-ink">
                           {o.orderNumber}
                         </div>
-                        <div className="text-[10px] text-neutral-500 flex items-center gap-1 mt-0.5">
+                        <div className="text-[10px] text-studio-ink-muted flex items-center gap-1 mt-0.5">
                           <Clock className="h-3 w-3" />
                           {new Date(o.createdAt).toLocaleString("en-US", {
                             dateStyle: "medium",
@@ -320,37 +305,37 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td className="p-4">
-                        <div className="font-semibold text-white">{customerName}</div>
-                        <div className="text-[10px] text-neutral-400 truncate max-w-xs font-mono">
+                        <div className="font-medium text-studio-ink">{customerName}</div>
+                        <div className="text-[10px] text-studio-ink-muted truncate max-w-xs font-mono">
                           {customerEmail}
                         </div>
                       </td>
 
                       <td className="p-4">
-                        <div className="text-white font-medium">
+                        <div className="text-studio-ink font-medium">
                           {itemCount} {itemCount === 1 ? "unit" : "units"}
                         </div>
-                        <div className="text-[10px] text-neutral-500 truncate max-w-[200px]">
+                        <div className="text-[11px] text-studio-ink-muted truncate max-w-[200px]">
                           {o.items?.[0]?.productTitle || "Standard shipment"}
                           {o.items?.length > 1 && ` +${o.items.length - 1} more`}
                         </div>
                       </td>
 
-                      <td className="p-4 font-mono font-bold text-white text-sm">
+                      <td className="p-4 font-mono font-semibold text-studio-ink tabular-nums">
                         {formatPrice(o.total)}
                       </td>
 
                       <td className="p-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase ${getStatusBadge(
+                          className={`font-mono px-2 py-0.5 rounded-sm text-[10px] font-semibold uppercase ${getStatusBadge(
                             o.status,
                           )}`}
                         >
                           {o.status}
                         </span>
                         {o.trackingNumber && (
-                          <div className="text-[10px] text-neutral-400 font-mono flex items-center gap-1 mt-1">
-                            <Truck className="h-3 w-3 text-neutral-500" />
+                          <div className="text-[10px] text-studio-ink-muted font-mono flex items-center gap-1 mt-1">
+                            <Truck className="h-3 w-3" />
                             {o.carrier ? `${o.carrier}: ` : ""}
                             {o.trackingNumber}
                           </div>
@@ -359,7 +344,7 @@ export default function AdminOrdersPage() {
 
                       <td className="p-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${getPaymentStatusBadge(
+                          className={`font-mono px-2 py-0.5 rounded-sm text-[10px] font-semibold uppercase ${getPaymentStatusBadge(
                             o.paymentStatus,
                           )}`}
                         >
@@ -370,9 +355,9 @@ export default function AdminOrdersPage() {
                       <td className="p-4 text-right">
                         <button
                           onClick={() => handleOpenDetails(o)}
-                          className="px-3 py-1.5 rounded-xl bg-void-850 hover:bg-void-800 text-white font-semibold text-xs border border-white/10 transition-colors inline-flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-md bg-studio-canvas hover:bg-studio-subtle text-studio-ink font-medium text-xs border border-studio-border transition-colors inline-flex items-center gap-1"
                         >
-                          <span>Manage</span>
+                          <span>Inspect</span>
                           <ChevronRight className="h-3.5 w-3.5" />
                         </button>
                       </td>
@@ -384,15 +369,14 @@ export default function AdminOrdersPage() {
           </div>
         )}
 
-        {/* Pagination footer */}
         {pagination.totalPages > 1 && (
-          <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 bg-void-950/40">
+          <div className="p-4 border-t border-studio-border flex items-center justify-between text-xs text-studio-ink-muted bg-studio-canvas">
             <div>
-              Showing Page {pagination.page} of {pagination.totalPages} ({pagination.total} total orders)
+              Page {pagination.page} of {pagination.totalPages} ({pagination.total} orders)
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-2">
               <Button
-                variant="glass"
+                variant="outline"
                 size="sm"
                 disabled={pagination.page <= 1}
                 onClick={() => fetchOrders(pagination.page - 1)}
@@ -400,7 +384,7 @@ export default function AdminOrdersPage() {
                 Previous
               </Button>
               <Button
-                variant="glass"
+                variant="outline"
                 size="sm"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => fetchOrders(pagination.page + 1)}
@@ -412,29 +396,27 @@ export default function AdminOrdersPage() {
         )}
       </div>
 
-      {/* Selected Order Slide-Over / Details Modal */}
+      {/* Order Drawer */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className="h-full w-full max-w-2xl bg-void-900 border-l border-white/10 shadow-2xl flex flex-col overflow-hidden animate-slide-left">
-            {/* Modal Header */}
-            <div className="p-6 border-b border-white/10 flex items-center justify-between bg-void-950/80">
+        <div className="fixed inset-0 z-50 flex items-center justify-end bg-studio-ink/40 backdrop-blur-[2px] animate-fade-in">
+          <div className="h-full w-full max-w-2xl bg-white border-l border-studio-border shadow-studio-lg flex flex-col overflow-hidden animate-slide-left">
+            <div className="p-6 border-b border-studio-border flex items-center justify-between bg-studio-canvas">
               <div className="space-y-1">
-                <div className="flex items-center space-x-2">
-                  <h3 className="text-lg font-extrabold text-white font-mono">
+                <div className="flex items-center gap-2.5">
+                  <h3 className="font-mono text-lg font-semibold text-studio-ink">
                     {selectedOrder.orderNumber}
                   </h3>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${getStatusBadge(
+                    className={`font-mono px-2 py-0.5 rounded-sm text-[10px] font-semibold uppercase ${getStatusBadge(
                       selectedOrder.status,
                     )}`}
                   >
                     {selectedOrder.status}
                   </span>
                 </div>
-                <div className="text-xs text-neutral-400 flex items-center space-x-2">
+                <div className="text-xs text-studio-ink-muted flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5" />
                   <span>
-                    Created:{" "}
                     {new Date(selectedOrder.createdAt).toLocaleString("en-US", {
                       dateStyle: "full",
                       timeStyle: "medium",
@@ -445,65 +427,59 @@ export default function AdminOrdersPage() {
 
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-white/5 transition-colors"
+                className="p-2 rounded-md text-studio-ink-secondary hover:text-studio-ink hover:bg-studio-subtle transition-colors"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* Notifications */}
               {statusSuccess && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center space-x-2">
+                <div className="p-3 rounded-md bg-[#ebf5ef] border border-[#c3e3d1] text-[#1b6b46] text-xs flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
                   <span>{statusSuccess}</span>
                 </div>
               )}
               {refundSuccess && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center space-x-2">
+                <div className="p-3 rounded-md bg-[#ebf5ef] border border-[#c3e3d1] text-[#1b6b46] text-xs flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
                   <span>{refundSuccess}</span>
                 </div>
               )}
               {errorMessage && (
-                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center space-x-2">
+                <div className="p-3 rounded-md bg-[#fceeeb] border border-[#f0c6c1] text-[#b93226] text-xs flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
-              {/* Customer & Address Overview */}
+              {/* Customer & Address */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Customer card */}
-                <div className="p-4 rounded-2xl bg-void-850 border border-white/5 space-y-2">
-                  <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-primary-400" />
-                    <span>Customer Details</span>
+                <div className="p-4 rounded-md bg-studio-canvas border border-studio-border space-y-1.5">
+                  <div className="font-mono text-[10px] font-semibold text-studio-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" />
+                    <span>Customer</span>
                   </div>
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-sm font-semibold text-studio-ink">
                     {selectedOrder.shippingAddress?.fullName ||
                       selectedOrder.user?.name ||
                       "Customer"}
                   </div>
-                  <div className="text-xs text-neutral-400 font-mono break-all">
-                    {selectedOrder.user?.email ||
-                      selectedOrder.guestEmail ||
-                      "No email recorded"}
+                  <div className="text-xs text-studio-ink-secondary font-mono break-all">
+                    {selectedOrder.user?.email || selectedOrder.guestEmail || "No email"}
                   </div>
-                  <div className="text-[10px] text-neutral-500">
-                    Account: {selectedOrder.userId ? "Registered User" : "Guest Checkout"}
+                  <div className="text-[11px] text-studio-ink-muted">
+                    {selectedOrder.userId ? "Registered Account" : "Guest Checkout"}
                   </div>
                 </div>
 
-                {/* Shipping address card */}
-                <div className="p-4 rounded-2xl bg-void-850 border border-white/5 space-y-2">
-                  <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-primary-400" />
-                    <span>Shipping Address</span>
+                <div className="p-4 rounded-md bg-studio-canvas border border-studio-border space-y-1.5">
+                  <div className="font-mono text-[10px] font-semibold text-studio-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>Shipping Destination</span>
                   </div>
                   {selectedOrder.shippingAddress ? (
-                    <div className="text-xs text-neutral-300 space-y-0.5">
+                    <div className="text-xs text-studio-ink-secondary space-y-0.5">
                       <div>{selectedOrder.shippingAddress.line1}</div>
                       {selectedOrder.shippingAddress.line2 && (
                         <div>{selectedOrder.shippingAddress.line2}</div>
@@ -513,34 +489,32 @@ export default function AdminOrdersPage() {
                         {selectedOrder.shippingAddress.state}{" "}
                         {selectedOrder.shippingAddress.postalCode}
                       </div>
-                      <div className="text-neutral-500">
+                      <div className="text-studio-ink-muted">
                         {selectedOrder.shippingAddress.country}
                         {selectedOrder.shippingAddress.phone &&
-                          ` • ${selectedOrder.shippingAddress.phone}`}
+                          ` · ${selectedOrder.shippingAddress.phone}`}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-xs text-neutral-500 italic">
-                      Digital order or no shipping address recorded.
+                    <div className="text-xs text-studio-ink-muted italic">
+                      No shipping address recorded.
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Order Line Items */}
-              <div className="rounded-2xl bg-void-850 border border-white/5 overflow-hidden">
-                <div className="p-4 border-b border-white/5 flex items-center justify-between">
-                  <div className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <Package className="h-3.5 w-3.5 text-primary-400" />
-                    <span>Purchased Items ({selectedOrder.items?.length || 0})</span>
-                  </div>
+              {/* Line Items */}
+              <div className="rounded-md bg-white border border-studio-border overflow-hidden">
+                <div className="p-3.5 border-b border-studio-border bg-studio-canvas font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider flex items-center gap-1.5">
+                  <Package className="h-3.5 w-3.5" />
+                  <span>Items ({selectedOrder.items?.length || 0})</span>
                 </div>
 
-                <div className="divide-y divide-white/5">
+                <div className="divide-y divide-studio-border">
                   {selectedOrder.items?.map((item: any) => (
                     <div key={item.id} className="p-4 flex items-center justify-between gap-4">
-                      <div className="flex items-center space-x-3 min-w-0">
-                        <div className="relative h-12 w-12 rounded-xl bg-void-900 border border-white/10 overflow-hidden flex-shrink-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative h-11 w-11 rounded bg-studio-subtle border border-studio-border overflow-hidden flex-shrink-0">
                           {item.imageUrl ? (
                             <Image
                               src={item.imageUrl}
@@ -549,80 +523,77 @@ export default function AdminOrdersPage() {
                               className="object-cover"
                             />
                           ) : (
-                            <div className="h-full w-full flex items-center justify-center text-neutral-600">
-                              <Package className="h-5 w-5" />
+                            <div className="h-full w-full flex items-center justify-center text-studio-ink-muted">
+                              <Package className="h-4 w-4" />
                             </div>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-white truncate">
+                          <div className="text-xs font-semibold text-studio-ink truncate">
                             {item.productTitle}
                           </div>
-                          <div className="text-[10px] text-neutral-400">
+                          <div className="text-[11px] text-studio-ink-muted">
                             {item.variantName}
                           </div>
-                          <div className="text-[10px] text-neutral-500 font-mono">
-                            Qty: {item.quantity} × {formatPrice(item.price)}
+                          <div className="text-[10px] text-studio-ink-muted font-mono">
+                            Qty {item.quantity} × {formatPrice(item.price)}
                           </div>
                         </div>
                       </div>
 
-                      <div className="text-xs font-mono font-bold text-white text-right">
+                      <div className="font-mono text-xs font-semibold text-studio-ink tabular-nums">
                         {formatPrice(item.price * item.quantity)}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Financial Summary */}
-                <div className="p-4 bg-void-950/60 border-t border-white/5 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-neutral-400">
+                <div className="p-4 bg-studio-canvas border-t border-studio-border space-y-1.5 text-xs">
+                  <div className="flex justify-between text-studio-ink-secondary">
                     <span>Subtotal</span>
-                    <span className="font-mono">{formatPrice(selectedOrder.subtotal)}</span>
+                    <span className="font-mono tabular-nums">{formatPrice(selectedOrder.subtotal)}</span>
                   </div>
                   {selectedOrder.discount > 0 && (
-                    <div className="flex justify-between text-emerald-400">
+                    <div className="flex justify-between text-[#1b6b46]">
                       <span>Discount</span>
-                      <span className="font-mono">-{formatPrice(selectedOrder.discount)}</span>
+                      <span className="font-mono tabular-nums">-{formatPrice(selectedOrder.discount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-neutral-400">
-                    <span>Shipping Fee</span>
-                    <span className="font-mono">{formatPrice(selectedOrder.shippingFee)}</span>
+                  <div className="flex justify-between text-studio-ink-secondary">
+                    <span>Shipping</span>
+                    <span className="font-mono tabular-nums">{formatPrice(selectedOrder.shippingFee)}</span>
                   </div>
-                  <div className="flex justify-between text-neutral-400">
-                    <span>Sales Tax</span>
-                    <span className="font-mono">{formatPrice(selectedOrder.tax)}</span>
+                  <div className="flex justify-between text-studio-ink-secondary">
+                    <span>Tax</span>
+                    <span className="font-mono tabular-nums">{formatPrice(selectedOrder.tax)}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-white/10">
+                  <div className="flex justify-between text-sm font-semibold text-studio-ink pt-2 border-t border-studio-border">
                     <span>Total Paid</span>
-                    <span className="font-mono text-primary-400">
-                      {formatPrice(selectedOrder.total)}
-                    </span>
+                    <span className="font-mono tabular-nums">{formatPrice(selectedOrder.total)}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Status & Fulfillment Update Form */}
+              {/* Fulfillment Form */}
               {hasRole(["SUPER_ADMIN", "MANAGER", "SUPPORT"]) && (
                 <form
                   onSubmit={handleStatusUpdate}
-                  className="rounded-2xl bg-void-850 border border-white/5 p-5 space-y-4"
+                  className="rounded-md bg-studio-canvas border border-studio-border p-5 space-y-4"
                 >
-                  <div className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <Truck className="h-3.5 w-3.5 text-primary-400" />
-                    <span>Fulfillment & Dispatch Workflow</span>
+                  <div className="font-mono text-[11px] font-semibold text-studio-ink uppercase tracking-wider flex items-center gap-1.5">
+                    <Truck className="h-3.5 w-3.5" />
+                    <span>Fulfillment &amp; Dispatch</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
-                        Order Status
+                      <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
+                        Status
                       </label>
                       <select
                         value={newStatus}
                         onChange={(e) => setNewStatus(e.target.value)}
-                        className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-primary-500"
+                        className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink focus:outline-none focus:border-studio-ink"
                       >
                         <option value="PENDING">PENDING</option>
                         <option value="PAID">PAID</option>
@@ -634,89 +605,82 @@ export default function AdminOrdersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
-                        Carrier Name
+                      <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
+                        Carrier
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. UPS Ground, FedEx Express, DHL"
+                        placeholder="UPS Ground, FedEx, DHL"
                         value={carrier}
                         onChange={(e) => setCarrier(e.target.value)}
-                        className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-primary-500"
+                        className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
+                    <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
                       Tracking Number
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. 1Z9999999999999999"
+                      placeholder="1Z9999999999999999"
                       value={trackingNumber}
                       onChange={(e) => setTrackingNumber(e.target.value)}
-                      className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 font-mono focus:outline-none focus:border-primary-500"
+                      className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink placeholder-studio-ink-muted font-mono focus:outline-none focus:border-studio-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
-                      Internal Staff Notes
+                    <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
+                      Internal Notes
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Special packaging notes or support communications..."
+                      placeholder="Warehouse or support notes..."
                       value={internalNotes}
                       onChange={(e) => setInternalNotes(e.target.value)}
-                      className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-primary-500 resize-none"
+                      className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink resize-none"
                     />
                   </div>
 
                   <Button
                     type="submit"
-                    variant="glow"
+                    variant="default"
                     size="sm"
                     disabled={isUpdatingStatus}
                     className="w-full text-xs"
                   >
-                    {isUpdatingStatus ? (
-                      <span className="flex items-center justify-center gap-1.5">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Updating Fulfillment...</span>
-                      </span>
-                    ) : (
-                      "Save Fulfillment Updates"
-                    )}
+                    {isUpdatingStatus ? "Updating..." : "Save Fulfillment Updates"}
                   </Button>
                 </form>
               )}
 
-              {/* Stripe Refund Section (Restricted to SUPER_ADMIN, MANAGER) */}
+              {/* Stripe Refund */}
               {hasRole(["SUPER_ADMIN", "MANAGER"]) &&
                 selectedOrder.paymentStatus !== "REFUNDED" &&
                 selectedOrder.paymentStatus !== "UNPAID" && (
                   <form
                     onSubmit={handleRefund}
-                    className="rounded-2xl bg-void-850 border border-rose-500/20 p-5 space-y-4"
+                    className="rounded-md bg-[#fceeeb]/60 border border-[#f0c6c1] p-5 space-y-4"
                   >
-                    <div className="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <div className="font-mono text-[11px] font-semibold text-[#b93226] uppercase tracking-wider flex items-center gap-1.5">
                       <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Issue Stripe Gateway Refund</span>
+                      <span>Issue Stripe Refund</span>
                     </div>
 
-                    <p className="text-[11px] text-neutral-400">
-                      Refunds are executed directly against the Stripe Payment Intent (
-                      <span className="font-mono text-neutral-300">
+                    <p className="text-xs text-studio-ink-secondary">
+                      Refunds execute against Payment Intent{" "}
+                      <span className="font-mono text-studio-ink">
                         {selectedOrder.stripePaymentIntentId || "Direct"}
-                      </span>
-                      ) and restock product inventory automatically.
+                      </span>{" "}
+                      and automatically restore stock.
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
-                          Refund Amount (USD $)
+                        <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
+                          Amount (USD)
                         </label>
                         <input
                           type="number"
@@ -724,42 +688,44 @@ export default function AdminOrdersPage() {
                           max={(selectedOrder.total / 100).toFixed(2)}
                           value={refundAmount}
                           onChange={(e) => setRefundAmount(e.target.value)}
-                          className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-rose-500"
+                          className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink font-mono focus:outline-none focus:border-[#b93226]"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
-                          Reason for Refund
+                        <label className="block font-mono text-[10px] font-medium text-studio-ink-muted uppercase tracking-wider mb-1">
+                          Reason
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Customer return, Defective unit"
+                          placeholder="Customer return, defective unit"
                           value={refundReason}
                           onChange={(e) => setRefundReason(e.target.value)}
-                          className="w-full bg-void-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-rose-500"
+                          className="w-full bg-white border border-studio-border-strong rounded-md px-3 py-2 text-xs text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-[#b93226]"
                         />
                       </div>
                     </div>
 
-                    <button
+                    <Button
                       type="submit"
+                      variant="destructive"
+                      size="sm"
                       disabled={isRefunding}
-                      className="w-full py-2.5 px-4 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white font-bold text-xs shadow-lg shadow-rose-900/30 transition-all flex items-center justify-center space-x-2"
+                      className="w-full text-xs gap-2"
                     >
                       {isRefunding ? (
                         <>
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          <span>Processing Stripe Refund...</span>
+                          <span>Processing Refund...</span>
                         </>
                       ) : (
                         <>
                           <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Issue Official Refund (${refundAmount})</span>
+                          <span>Issue Refund (${refundAmount})</span>
                         </>
                       )}
-                    </button>
+                    </Button>
                   </form>
                 )}
             </div>

@@ -19,9 +19,9 @@ import { Button } from "@techstore/ui";
 
 const STATUS_STEPS = [
   { key: "PENDING", label: "Order Placed", icon: Clock },
-  { key: "PAID", label: "Payment Confirmed", icon: ShieldCheck },
-  { key: "PACKED", label: "Packed in Facility", icon: Package },
-  { key: "SHIPPED", label: "Shipped & In Transit", icon: Truck },
+  { key: "PAID", label: "Paid", icon: ShieldCheck },
+  { key: "PACKED", label: "Packed", icon: Package },
+  { key: "SHIPPED", label: "In Transit", icon: Truck },
   { key: "DELIVERED", label: "Delivered", icon: CheckCircle2 },
 ];
 
@@ -38,7 +38,7 @@ function TrackOrderContent() {
   const handleTrack = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!orderNumber.trim() || !email.trim()) {
-      setErrorMessage("Please provide both order number and matching email.");
+      setErrorMessage("Please enter both your order number and checkout email.");
       return;
     }
 
@@ -49,7 +49,7 @@ function TrackOrderContent() {
       setOrder(data);
     } catch (err: any) {
       setErrorMessage(
-        err.message || "No order found matching this reference number and email.",
+        err.message || "No order matched that reference number and email address.",
       );
       setOrder(null);
     } finally {
@@ -62,63 +62,64 @@ function TrackOrderContent() {
     : -1;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Header */}
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="text-center space-y-2 max-w-xl mx-auto">
-        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-void-900 border border-white/10 text-xs text-primary-400 font-semibold uppercase tracking-wider">
-          <Truck className="h-3.5 w-3.5" />
-          <span>Real-Time Logistics Tracking</span>
+        <div className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+          Order Lookup
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-studio-ink tracking-tight">
           Track Your Shipment
         </h1>
-        <p className="text-xs sm:text-sm text-neutral-400">
-          Enter your order reference number and checkout email to monitor dispatch and courier status.
+        <p className="text-sm text-studio-ink-secondary">
+          Enter your order reference and email address to check dispatch and courier progress.
         </p>
       </div>
 
-      {/* Lookup Form */}
       <form
         onSubmit={handleTrack}
-        className="rounded-3xl bg-void-900 border border-white/10 p-6 sm:p-8 space-y-4 max-w-2xl mx-auto"
+        className="rounded-lg bg-white border border-studio-border p-6 sm:p-8 space-y-4 max-w-2xl mx-auto"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Order Reference #</label>
+            <label className="text-xs font-medium text-studio-ink-secondary">
+              Order Reference #
+            </label>
             <input
               type="text"
               required
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
-              placeholder="e.g. ORD-2026-904231"
-              className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500 uppercase font-mono"
+              placeholder="ORD-2026-904231"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink uppercase font-mono"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-neutral-400">Purchaser Email Address</label>
+            <label className="text-xs font-medium text-studio-ink-secondary">
+              Checkout Email
+            </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="customer@example.com"
-              className="w-full bg-void-850 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-primary-500"
+              className="w-full bg-studio-canvas border border-studio-border-strong rounded-md px-3.5 py-2 text-sm text-studio-ink placeholder-studio-ink-muted focus:outline-none focus:border-studio-ink"
             />
           </div>
         </div>
 
         <Button
           type="submit"
-          variant="glow"
+          variant="default"
           size="lg"
           disabled={isLoading}
-          className="w-full flex items-center justify-center space-x-2"
+          className="w-full flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              <span>Querying Courier Network...</span>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Looking up shipment...</span>
             </>
           ) : (
             <>
@@ -129,44 +130,45 @@ function TrackOrderContent() {
         </Button>
 
         {errorMessage && (
-          <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/20 text-rose-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="h-4 w-4 text-rose-400 flex-shrink-0" />
+          <div className="p-3 rounded-md bg-[#fceeeb] border border-[#f0c6c1] text-[#b93226] text-xs flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
       </form>
 
-      {/* Order Tracking Timeline & Details */}
       {order && (
-        <div className="rounded-3xl bg-void-900 border border-white/10 p-6 sm:p-8 space-y-8 animate-fade-in">
-          {/* Top Status Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/10 gap-4">
+        <div className="rounded-lg bg-white border border-studio-border p-6 sm:p-8 space-y-8 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-studio-border gap-4">
             <div>
-              <div className="text-xs text-neutral-400">Order Reference</div>
-              <div className="text-xl font-bold font-mono text-white">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-studio-ink-muted">
+                Order Reference
+              </div>
+              <div className="font-mono text-xl font-semibold text-studio-ink">
                 {order.orderNumber}
               </div>
-              <div className="text-xs text-neutral-500 mt-0.5">
+              <div className="text-xs text-studio-ink-muted mt-0.5">
                 Placed on {formatDate(order.createdAt)}
               </div>
             </div>
 
             <div className="text-left sm:text-right">
-              <div className="text-xs text-neutral-400">Courier & Tracking</div>
-              <div className="text-sm font-bold text-primary-400 font-mono">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-studio-ink-muted">
+                Carrier &amp; Tracking
+              </div>
+              <div className="font-mono text-sm font-medium text-studio-ink mt-0.5">
                 {order.carrier || "FedEx Express"} —{" "}
                 {order.trackingNumber || "Assigned upon dispatch"}
               </div>
             </div>
           </div>
 
-          {/* Stepper Progress Bar */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
-              Shipment Progress
+          <div className="space-y-3">
+            <h3 className="font-mono text-[11px] font-semibold text-studio-ink-muted uppercase tracking-wider">
+              Fulfillment Timeline
             </h3>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {STATUS_STEPS.map((step, idx) => {
                 const Icon = step.icon;
                 const isPassed = currentStepIndex >= idx;
@@ -175,51 +177,31 @@ function TrackOrderContent() {
                 return (
                   <div
                     key={step.key}
-                    className={`rounded-2xl p-4 border transition-all ${
+                    className={`rounded-md p-3.5 border transition-colors ${
                       isCurrent
-                        ? "bg-primary-500/10 border-primary-500 shadow-glow-sm"
+                        ? "bg-studio-ink border-studio-ink text-studio-canvas"
                         : isPassed
-                        ? "bg-void-850 border-emerald-500/30 text-emerald-400"
-                        : "bg-void-850/50 border-white/5 text-neutral-600"
+                        ? "bg-[#ebf5ef] border-[#c3e3d1] text-[#1b6b46]"
+                        : "bg-studio-canvas border-studio-border text-studio-ink-muted"
                     }`}
                   >
-                    <Icon
-                      className={`h-5 w-5 mb-2 ${
-                        isCurrent
-                          ? "text-primary-400"
-                          : isPassed
-                          ? "text-emerald-400"
-                          : "text-neutral-600"
-                      }`}
-                    />
-                    <div
-                      className={`text-xs font-bold ${
-                        isCurrent
-                          ? "text-white"
-                          : isPassed
-                          ? "text-neutral-200"
-                          : "text-neutral-600"
-                      }`}
-                    >
-                      {step.label}
-                    </div>
+                    <Icon className="h-4 w-4 mb-2" />
+                    <div className="text-xs font-semibold">{step.label}</div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Shipping Destination & Line Items */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-4 border-t border-white/10">
-            {/* Address */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 border-t border-studio-border">
             <div className="space-y-2">
-              <div className="flex items-center space-x-2 text-xs font-bold text-neutral-400 uppercase tracking-wider">
-                <MapPin className="h-4 w-4 text-primary-400" />
-                <span>Delivery Address</span>
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-studio-ink-muted uppercase tracking-wider">
+                <MapPin className="h-3.5 w-3.5" />
+                <span>Destination</span>
               </div>
               {order.shippingAddress && (
-                <div className="text-xs text-neutral-300 leading-relaxed font-mono bg-void-850 p-4 rounded-xl border border-white/5">
-                  <div className="font-bold text-white">
+                <div className="text-xs text-studio-ink-secondary leading-relaxed font-mono bg-studio-canvas p-4 rounded-md border border-studio-border">
+                  <div className="font-semibold text-studio-ink">
                     {order.shippingAddress.fullName}
                   </div>
                   <div>{order.shippingAddress.line1}</div>
@@ -235,27 +217,26 @@ function TrackOrderContent() {
               )}
             </div>
 
-            {/* Line Items */}
             <div className="space-y-2">
-              <div className="flex items-center space-x-2 text-xs font-bold text-neutral-400 uppercase tracking-wider">
-                <Package className="h-4 w-4 text-primary-400" />
-                <span>Package Contents</span>
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-studio-ink-muted uppercase tracking-wider">
+                <Package className="h-3.5 w-3.5" />
+                <span>Items</span>
               </div>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {(order.items || []).map((item: any) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-void-850 border border-white/5 text-xs"
+                    className="flex items-center justify-between p-3 rounded-md bg-studio-canvas border border-studio-border text-xs"
                   >
                     <div>
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-studio-ink">
                         {item.productTitle}
                       </div>
-                      <div className="text-[10px] text-neutral-400">
-                        Qty: {item.quantity} • {item.variantName}
+                      <div className="text-[11px] text-studio-ink-muted">
+                        Qty {item.quantity} · {item.variantName}
                       </div>
                     </div>
-                    <div className="font-mono font-bold text-white">
+                    <div className="font-mono font-semibold text-studio-ink tabular-nums">
                       {formatPrice(item.price * item.quantity)}
                     </div>
                   </div>
@@ -271,7 +252,13 @@ function TrackOrderContent() {
 
 export default function OrderTrackingPage() {
   return (
-    <Suspense fallback={<div className="py-24 text-center text-white">Loading order tracking...</div>}>
+    <Suspense
+      fallback={
+        <div className="py-24 text-center text-sm text-studio-ink-muted">
+          Loading order lookup...
+        </div>
+      }
+    >
       <TrackOrderContent />
     </Suspense>
   );

@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Filter, X, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { Filter, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductCard } from "../../components/product-card";
 import { FilterSidebar } from "../../components/filter-sidebar";
 import { SortDropdown } from "../../components/sort-dropdown";
@@ -48,8 +48,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const { products, pagination } = productsData;
   const currentPage = Number(searchParams.page) || 1;
 
-  // Compute active filters for tag pills
-  const activeTags: Array<{ label: string; key: string; value?: string }> = [];
+  const activeTags: Array<{ label: string; key: string }> = [];
   if (searchParams.search) {
     activeTags.push({ label: `Search: "${searchParams.search}"`, key: "search" });
   }
@@ -68,102 +67,100 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     activeTags.push({ label: `Max: $${Number(searchParams.maxPrice) / 100}`, key: "maxPrice" });
   }
   if (searchParams.minRating) {
-    activeTags.push({ label: `Rating: ${searchParams.minRating}★+`, key: "minRating" });
+    activeTags.push({ label: `Rating: ${searchParams.minRating}.0+`, key: "minRating" });
   }
 
+  const activeCategoryName = searchParams.categorySlug
+    ? categories.find((c) => c.slug === searchParams.categorySlug)?.name
+    : null;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-void-900 via-void-850 to-void-900 border border-white/10 p-6 sm:p-8 relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-primary-600/10 blur-3xl" />
-        <div className="space-y-2 relative z-10 max-w-2xl">
-          <div className="inline-flex items-center space-x-1.5 text-xs text-primary-400 font-bold uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Hardware Catalog</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      {/* Editorial Catalog Header */}
+      <div className="pb-6 border-b border-studio-border flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+            Hardware Directory
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
-            Flagship Devices & Gear
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-studio-ink tracking-tight">
+            {activeCategoryName || "All Products"}
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-400">
-            Engineered hardware benchmarked for maximum speed and rock-solid reliability.
+          <p className="text-sm text-studio-ink-secondary">
+            Filter by category, brand, memory, or storage to compare models side by side.
           </p>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-xs text-studio-ink-muted tabular-nums">
+            {pagination.total} {pagination.total === 1 ? "item" : "items"}
+          </span>
+          <SortDropdown />
         </div>
       </div>
 
-      {/* Main Grid with Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Filter Sidebar */}
-        <div className="lg:col-span-1">
-          <div className="sticky top-24 rounded-2xl bg-void-900 border border-white/10 p-5">
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Sidebar */}
+        <div className="lg:col-span-3">
+          <div className="sticky top-24 rounded-lg bg-white border border-studio-border p-5">
             <FilterSidebar categories={categories} brands={brands} />
           </div>
         </div>
 
-        {/* Product Catalog Column */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* Top Bar: Count, Active Filter Tags, Sort */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-            <div>
-              <span className="text-sm font-semibold text-white font-mono">
-                {pagination.total}
-              </span>{" "}
-              <span className="text-xs text-neutral-400">products found</span>
-            </div>
-
-            <SortDropdown />
-          </div>
-
-          {/* Active Filter Tags */}
+        {/* Product Grid Column */}
+        <div className="lg:col-span-9 space-y-6">
           {activeTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-neutral-500">Active filters:</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-studio-ink-muted">
+                Active:
+              </span>
               {activeTags.map((tag) => (
                 <Link
                   key={tag.key}
-                  href={`/products`}
-                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-primary-500/15 border border-primary-500/30 text-primary-300 text-xs hover:bg-primary-500/25 transition-colors"
+                  href="/products"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-studio-border-strong text-studio-ink text-xs hover:bg-studio-subtle transition-colors"
                 >
                   <span>{tag.label}</span>
-                  <X className="h-3 w-3 ml-1" />
+                  <X className="h-3 w-3 text-studio-ink-muted" />
                 </Link>
               ))}
             </div>
           )}
 
-          {/* Products Grid */}
           {products.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
-            <div className="py-20 text-center rounded-2xl bg-void-900 border border-white/5 space-y-3">
-              <div className="h-12 w-12 mx-auto rounded-full bg-void-800 border border-white/5 flex items-center justify-center text-neutral-600">
-                <Filter className="h-6 w-6" />
+            <div className="py-20 text-center rounded-lg bg-white border border-studio-border space-y-3">
+              <div className="h-11 w-11 mx-auto rounded-md bg-studio-subtle border border-studio-border flex items-center justify-center text-studio-ink-muted">
+                <Filter className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-white">No products found</h3>
-              <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                No hardware matches your active filters. Try loosening your price range or clearing selected attributes.
+              <h3 className="font-display text-base font-semibold text-studio-ink">
+                No matching products
+              </h3>
+              <p className="text-xs text-studio-ink-secondary max-w-sm mx-auto">
+                Try broadening your price range or clearing active hardware filters.
               </p>
               <div className="pt-2">
                 <Link
                   href="/products"
-                  className="px-4 py-2 rounded-xl bg-void-800 text-xs font-semibold text-white hover:bg-white/10 transition-colors inline-block"
+                  className="px-4 py-2 rounded-md bg-studio-ink text-studio-canvas text-xs font-medium hover:bg-[#2a2926] transition-colors inline-block"
                 >
-                  Clear All Filters
+                  Clear Filters
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Pagination Controls */}
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-center space-x-2 pt-8">
+            <div className="flex items-center justify-center gap-2 pt-6">
               {currentPage > 1 && (
                 <Link
                   href={`/products?page=${currentPage - 1}`}
-                  className="p-2 rounded-xl bg-void-900 border border-white/10 text-neutral-300 hover:text-white hover:bg-void-850 text-xs"
+                  className="h-9 w-9 flex items-center justify-center rounded-md bg-white border border-studio-border text-studio-ink-secondary hover:text-studio-ink hover:border-studio-border-strong"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
@@ -175,10 +172,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   <Link
                     key={p}
                     href={`/products?page=${p}`}
-                    className={`h-9 w-9 rounded-xl text-xs font-bold font-mono flex items-center justify-center transition-colors ${
+                    className={`h-9 w-9 rounded-md text-xs font-mono font-medium flex items-center justify-center transition-colors ${
                       isCurrent
-                        ? "bg-primary-500 text-white shadow-glow-sm"
-                        : "bg-void-900 border border-white/10 text-neutral-300 hover:text-white hover:bg-void-850"
+                        ? "bg-studio-ink text-studio-canvas"
+                        : "bg-white border border-studio-border text-studio-ink-secondary hover:text-studio-ink hover:border-studio-border-strong"
                     }`}
                   >
                     {p}
@@ -189,7 +186,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               {currentPage < pagination.totalPages && (
                 <Link
                   href={`/products?page=${currentPage + 1}`}
-                  className="p-2 rounded-xl bg-void-900 border border-white/10 text-neutral-300 hover:text-white hover:bg-void-850 text-xs"
+                  className="h-9 w-9 flex items-center justify-center rounded-md bg-white border border-studio-border text-studio-ink-secondary hover:text-studio-ink hover:border-studio-border-strong"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </Link>
